@@ -29,7 +29,7 @@ final class MeetingNotifier
             return 0;
         }
         $qb = $this->em->createQueryBuilder()->select('e', 'c')->from(CalendarEvent::class, 'e')->join('e.calendar', 'c')
-            ->where('e.owner = :u AND e.start > :now AND e.start <= :soon')->orderBy('e.start', 'ASC')
+            ->where('e.owner = :u AND e.start > :now AND e.start <= :soon AND e.provisional = false')->orderBy('e.start', 'ASC')
             ->setParameter('u', $user->getId())->setParameter('now', $now)->setParameter('soon', $now->modify('+'.$lead.' minutes'));
         if (empty($settings['includePersonalCalendar'])) {
             $qb->andWhere('c.personal = false');

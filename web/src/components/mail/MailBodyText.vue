@@ -6,6 +6,7 @@ import type { Mail } from '../../domain/types'
 import { useMailsStore } from '../../stores/mails'
 import BaseButton from '../ui/BaseButton.vue'
 import Callout from '../ui/Callout.vue'
+import PollLinkCallout from '../polls/PollLinkCallout.vue'
 
 /** Le corps d'un message : mis en forme dans un cadre isolé quand il l'est, sinon en texte. « Texte seul » reste toujours possible. */
 const props = defineProps<{ mail: Mail }>()
@@ -34,6 +35,7 @@ onBeforeUnmount(() => observer?.disconnect())
 </script>
 
 <template>
+  <PollLinkCallout :text="mail.paragraphs.join(' ')" />
   <Callout v-if="showHtml && mail.blockedImages" tone="neutral" icon="eye">
     <p>{{ t('mail.html.blocked', { n: mail.blockedImages }, mail.blockedImages) }}</p>
     <template #actions><BaseButton :label="t('mail.html.showImages')" :disabled="mails.loadingBody.has(mail.id)" @click="mails.showImages(mail.id)" /></template>

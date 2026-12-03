@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useRouter } from 'vue-router'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { api } from '../api'
@@ -15,6 +16,7 @@ import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import SelectField from '../components/ui/SelectField.vue'
 import TextField from '../components/ui/TextField.vue'
 import ToneChip from '../components/ui/ToneChip.vue'
+import { useInstanceStore } from '../stores/instance'
 import { useFormat } from '../composables/useFormat'
 import { conflictIds } from '../domain/agenda'
 import { overlapping } from '../domain/holds'
@@ -26,6 +28,8 @@ import { useAccountsStore } from '../stores/accounts'
 import { useTasksStore } from '../stores/tasks'
 import { useUiStore } from '../stores/ui'
 
+const router = useRouter()
+const instance = useInstanceStore()
 const { t } = useI18n()
 const fmt = useFormat()
 const store = useAgendaStore()
@@ -142,6 +146,7 @@ async function create() {
 
 <template>
   <PageHeader :title="t('agenda.title')">
+    <BaseButton v-if="instance.info?.polls" icon="users" :label="t('nav.polls')" @click="router.push('/sondages')" />
     <BaseButton variant="primary" icon="plus" :label="t('agenda.add')" @click="startCreate()" />
   </PageHeader>
   <ErrorState v-if="store.error" @retry="store.load()" />

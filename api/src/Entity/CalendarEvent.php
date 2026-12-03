@@ -52,6 +52,10 @@ class CalendarEvent implements OwnedInterface
     #[ORM\Column(type: Types::JSON, options: ['default' => '[]'])]
     private array $attendees = [];
 
+    /** Créneau pré-réservé par un sondage (F-92) : occupe la plage, mais ne déclenche pas de rappel de rendez-vous. La synchro ne touche pas à ce drapeau. */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $provisional = false;
+
     public function __construct()
     {
         $this->id = Uuid::v7()->toRfc4122();
@@ -69,6 +73,8 @@ class CalendarEvent implements OwnedInterface
     public function getCalendarId(): ?string { return $this->calendar?->getId(); }
     #[Ignore] public function getUid(): string { return $this->uid; }
     public function setUid(string $v): static { $this->uid = $v; return $this; }
+    public function isProvisional(): bool { return $this->provisional; }
+    public function setProvisional(bool $v): static { $this->provisional = $v; return $this; }
     public function getTitle(): string { return $this->title; }
     public function setTitle(string $v): static { $this->title = $v; return $this; }
     public function getStart(): \DateTimeImmutable { return $this->start; }

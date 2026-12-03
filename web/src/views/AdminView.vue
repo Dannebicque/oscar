@@ -32,7 +32,7 @@ const tabs = computed(() => (['settings', 'users', 'health', 'ai', 'audit'] as T
 const loaded = ref(false)
 const busy = ref(false)
 const errors = ref<Record<string, string>>({})
-const form = reactive<InstanceConfig & { mb: string }>({ instanceName: '', registration: 'closed', supportEmail: '', legalUrl: '', privacyUrl: '', defaultAttachmentMb: 10, aiExternalAllowed: true, setupDone: true, mb: '10' })
+const form = reactive<InstanceConfig & { mb: string }>({ instanceName: '', registration: 'closed', supportEmail: '', legalUrl: '', privacyUrl: '', defaultAttachmentMb: 10, aiExternalAllowed: true, pollsEnabled: false, setupDone: true, mb: '10' })
 
 const regOptions = computed(() => (['closed', 'open'] as const).map((v) => ({ value: v, label: t(`setup.registration.${v}`) })))
 
@@ -51,7 +51,7 @@ async function save() {
   try {
     const c = await api.instance.updateConfig({
       instanceName: form.instanceName.trim(), registration: form.registration, supportEmail: form.supportEmail.trim(), legalUrl: form.legalUrl.trim(), privacyUrl: form.privacyUrl.trim(),
-      defaultAttachmentMb: Number.isInteger(mb) ? mb : -1, aiExternalAllowed: form.aiExternalAllowed,
+      defaultAttachmentMb: Number.isInteger(mb) ? mb : -1, aiExternalAllowed: form.aiExternalAllowed, pollsEnabled: form.pollsEnabled,
     })
     Object.assign(form, c, { mb: String(c.defaultAttachmentMb) })
     await instance.load() // le nom et les liens se mettent à jour partout
@@ -97,6 +97,11 @@ async function save() {
       <h2 id="adm-lim">{{ t('admin.limits') }}</h2>
       <TextField id="a-mb" v-model="form.mb" type="number" min="1" max="25" :label="t('admin.defaultMb')" :hint="t('admin.defaultMbHint')" :error="errors.mb" />
       <SwitchField v-model="form.aiExternalAllowed" :label="t('admin.aiExternal')" :help="t('admin.aiExternalHelp')" />
+    </BaseCard>
+
+    <BaseCard class="stack" aria-labelledby="adm-mod">
+      <h2 id="adm-mod">{{ t('admin.modules') }}</h2>
+      <SwitchField :model-value="!!form.pollsEnabled" :label="t('admin.pollsEnabled')" :help="t('admin.pollsHelp')" @update:model-value="form.pollsEnabled = $event" />
     </BaseCard>
 
     <div><BaseButton type="submit" variant="primary" :disabled="busy" :label="t('common.save')" /></div>

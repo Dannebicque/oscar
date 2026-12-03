@@ -23,6 +23,8 @@ final class InstanceConfig
         'defaultAttachmentMb' => ['int:1,25', 10],
         'aiExternalAllowed' => ['bool', true],
         'setupDone' => ['bool', false],
+        // Module « Sondages et rendez-vous » (F-90) : coupé tant que l'administrateur ne l'active pas.
+        'pollsEnabled' => ['bool', false],
     ];
 
     /** @var array<string, mixed>|null */
@@ -59,6 +61,7 @@ final class InstanceConfig
     public function name(): string { return (string) $this->get('instanceName'); }
     public function registrationOpen(): bool { return $this->get('registration') === 'open'; }
     public function aiExternalAllowed(): bool { return (bool) $this->get('aiExternalAllowed'); }
+    public function pollsEnabled(): bool { return (bool) $this->get('pollsEnabled'); }
     public function defaultAttachmentMb(): int { return (int) $this->get('defaultAttachmentMb'); }
 
     /**

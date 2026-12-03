@@ -20,6 +20,12 @@ export const router = createRouter({
     { path: '/mails/:id?', name: 'mails', component: () => import('./views/MailView.vue'), meta: { title: 'nav.mails', bleed: true }, props: true },
     { path: '/suivis', name: 'suivis', component: () => import('./views/SuivisView.vue'), meta: { title: 'nav.suivis' } },
     { path: '/agenda', name: 'agenda', component: () => import('./views/AgendaView.vue'), meta: { title: 'nav.agenda' } },
+    { path: '/sondages', name: 'polls', component: () => import('./views/PollsView.vue'), meta: { title: 'polls.title', polls: true } },
+    { path: '/sondages/nouveau', name: 'pollNew', component: () => import('./views/PollEditView.vue'), meta: { title: 'polls.new', polls: true } },
+    { path: '/sondages/:id', name: 'poll', component: () => import('./views/PollDetailView.vue'), meta: { title: 'polls.title', polls: true } },
+    { path: '/sondages/:id/modifier', name: 'pollEdit', component: () => import('./views/PollEditView.vue'), meta: { title: 'polls.editTitle', polls: true } },
+    // Répondre sans compte : le jeton est dans le fragment de l'adresse.
+    { path: '/repondre', name: 'answerPoll', component: () => import('./views/AnswerPollView.vue'), meta: { title: 'polls.answer.title', public: true } },
     { path: '/taches', name: 'tasks', component: () => import('./views/TasksView.vue'), meta: { title: 'nav.tasks' } },
     { path: '/ecrire', name: 'compose', component: () => import('./views/ComposeView.vue'), meta: { title: 'compose.title' } },
     { path: '/recap', name: 'recap', component: () => import('./views/RecapView.vue'), meta: { title: 'recap.title' } },
@@ -41,6 +47,7 @@ router.beforeEach(async (to) => {
   if (!instance.setupNeeded && to.name === 'setup') return { name: 'login' }
   const auth = useAuthStore()
   if (!auth.checked) await auth.restore()
+  if (to.meta.polls && apiMode === 'http' && !instance.info?.polls) return { name: 'home' } // module coupé par l'administrateur
   if (to.meta.admin && !session.admin) return { name: 'home' } // réservé à l'administrateur de l'instance
   if (!to.meta.public && !auth.authenticated) return { name: 'login', query: to.fullPath === '/' ? {} : { next: to.fullPath } }
   if (to.name === 'login' && auth.authenticated && !to.hash) return { name: 'home' }

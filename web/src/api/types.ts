@@ -1,3 +1,4 @@
+import type { Poll, PollInput, PollInvitation, PollInviteeView, PollReply, PollResult, SlotCriteria, SlotSuggestion, RemotePoll } from '../domain/types'
 import type {
   AdminUser, AuditEntry, HealthReport, InstanceConfig, InstanceInfo, Identity, IdentityInput, FolderInfo, MoveTarget, AppNotification, Attachment, CalEvent, InvitationResponse, MailInvitation, CalendarAccount, CalendarSource, ClaimAction, Connection, JournalEntry, LogEntry, Mail, MailAccount,
   MailHints, NewCalendarAccount, NewMailAccount, NewSuivi, SharedMailboxInfo, Suivi, Task, SlotHold, AiUsage, AiServerState } from '../domain/types'
@@ -269,7 +270,41 @@ export interface InstanceApi {
   audit(): Promise<AuditEntry[]>
 }
 
+export interface PollsApi {
+  /** Propose des créneaux libres à partir d'une phrase ou de critères corrigés ; ne réserve rien. */
+  suggest(p: { sentence?: string; criteria?: SlotCriteria }): Promise<SlotSuggestion>
+  list(): Promise<Poll[]>
+  get(id: string): Promise<Poll>
+  create(p: PollInput): Promise<Poll>
+  update(id: string, p: PollInput): Promise<Poll>
+  remove(id: string): Promise<void>
+  /** Pré-réserve les créneaux puis envoie les invitations. */
+  send(id: string): Promise<PollResult>
+  addInvitees(id: string, emails: string[]): Promise<PollResult>
+  resend(id: string, inviteeId: string): Promise<PollResult>
+  choose(id: string, slotId: string, notify: boolean): Promise<PollResult>
+  close(id: string): Promise<PollResult>
+  cancel(id: string, notify: boolean): Promise<PollResult>
+  syncCalendar(id: string): Promise<PollResult>
+  setDeadline(id: string, deadline: string | null): Promise<PollResult>
+  /** Relance les non-répondants cochés un à un. */
+  remind(id: string, inviteeIds: string[], message: string): Promise<PollResult>
+  /** Sondages d'autres instances, ajoutés à partir du lien reçu. */
+  remote(): Promise<RemotePoll[]>
+  addRemote(link: string): Promise<RemotePoll>
+  refreshRemote(id: string): Promise<RemotePoll>
+  answerRemote(id: string, reply: PollReply, calendarId: string | null): Promise<RemotePoll>
+  forgetRemote(id: string): Promise<void>
+  /** Sondages reçus par un utilisateur de la même instance. */
+  invitations(): Promise<PollInvitation[]>
+  answerInvitation(id: string, reply: PollReply, calendarId: string | null): Promise<PollInvitation>
+  /** Sans compte : le jeton du lien personnel. */
+  publicView(token: string): Promise<PollInviteeView>
+  publicRespond(token: string, reply: PollReply): Promise<PollInviteeView>
+}
+
 export interface Api {
+  polls: PollsApi
   instance: InstanceApi
   directory: DirectoryApi
   suivis: SuivisApi

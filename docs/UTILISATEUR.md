@@ -40,6 +40,25 @@ Il s'affiche tel que prévu, sur fond clair. Les images venues d'internet attend
 
 Avec « Répondre avec Oscar », tu peux cocher « Poser ces créneaux en provisoire » (décoché par défaut). S'ils sont posés, ils apparaissent en pointillés dans ton agenda, **dans Oscar seulement**, une fois le message parti. « Retenir » ajoute le créneau à ton agenda et libère les autres ; « Libérer » en retire un. Oscar te le dit quand la personne a répondu, quand le suivi est clos ou après 7 jours sans nouvelle. Un créneau passé disparaît tout seul.
 
+## Sondages et rendez-vous
+
+Disponible si l'administrateur a activé le module (menu **Sondages**, ou bouton dans l'Agenda sur téléphone).
+
+1. **Choisis le type** : vote de groupe (tu retiens ensuite une date) ou prise de rendez-vous (un créneau par personne).
+2. **Demande des créneaux** en une phrase : « propose-moi des créneaux de 15 minutes entre le 3 et le 14 décembre sauf le mercredi ». Oscar écarte ce qui est déjà pris, montre ce qu'il a compris (corrige puis « Recalculer ») ; décoche, puis **valide**. Tu peux aussi ajouter un créneau à la main.
+3. **Envoie** : après une confirmation qui nomme les destinataires, chaque créneau est inscrit dans ton agenda en « Provisoire », puis chacun reçoit son lien personnel. Si rien ne part, rien n'est réservé.
+4. **Suis et décide** : réponses, copie du lien, renvoi, invitations supplémentaires. « Retenir » confirme une date et libère les autres ; « Clore » ou « Annuler » libèrent les créneaux. Rien ne se clôt tout seul.
+
+**Date limite** (facultative) : passée, plus personne ne répond, tu es prévenu, et le sondage attend ta décision. Tu peux la repousser.
+
+**Relancer** : « Relire les relances » montre chaque message ; coche ceux que tu veux, puis confirme. Au plus une relance par jour et trois en tout par personne.
+
+**Présentation** : les créneaux se voient en grille (jours en colonnes), en liste ou sur un calendrier ; en gestion, un tableau croise personnes et créneaux. Dans la grille et le calendrier d'un vote, un toucher passe de Oui à Peut-être puis Non.
+
+**Sondage d'un autre Oscar** : ouvre le mail d'invitation et choisis « Répondre depuis mon Oscar », ou colle le lien dans Sondages > Reçus. Ton Oscar contacte alors ce serveur, et tient ton agenda à jour quand la date est retenue.
+
+Les destinataires répondent **sans compte**. Un destinataire qui utilise la même instance d'Oscar, et dont la messagerie a reçu l'invitation, la retrouve dans Sondages > Reçus : ses conflits d'agenda sont signalés et il peut pré-réserver les créneaux. Par défaut, personne ne voit les réponses des autres.
+
 ## Écrire un mail
 
 - **De** : si tu as plusieurs identités (alias, fonction), choisis laquelle écrit. Elle est choisie d'office quand tu réponds à un mail adressé à l'un de tes alias ou à une boîte partagée. Les noms, adresses « Répondre à » et **signatures** (texte ou HTML) se règlent dans Réglages > Comptes et agendas.

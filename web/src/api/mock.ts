@@ -10,6 +10,8 @@ SharedMailboxInfo, SlotHold, AiUsage, AiServerState } from '../domain/types'
 export const ME = 'David'
 export const SHARED = { id: 'contact', address: 'contact@iut-troyes.fr', members: ['Claire', 'Marc', 'Léa', ME] }
 
+import { mockPolls } from './mockPolls'
+
 /** Copie profonde tolérante : les objets réactifs de Vue (proxys) ne passent pas par structuredClone. */
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T
 const uid = (p: string) => `${p}${Math.random().toString(36).slice(2, 8)}`
@@ -65,7 +67,7 @@ export function createMockApi(now: Date = new Date()): Api {
   const allBoxes = (): SharedMailboxInfo[] => (boxes ??= [sharedInfo()])
   const boxOf = (id: string) => { const b = allBoxes().find((x) => x.id === id); if (!b) throw new ApiError(404, 'Boîte partagée inconnue.'); return b }
   const oneAdminLeft = (b: SharedMailboxInfo, username: string) => b.members.filter((m) => m.role === 'admin').every((m) => m.username === username)
-  let instanceConfig: InstanceConfig = { instanceName: 'Oscar', registration: 'open', supportEmail: '', legalUrl: '', privacyUrl: '', defaultAttachmentMb: 10, aiExternalAllowed: true, setupDone: true }
+  let instanceConfig: InstanceConfig = { pollsEnabled: false, instanceName: 'Oscar', registration: 'open', supportEmail: '', legalUrl: '', privacyUrl: '', defaultAttachmentMb: 10, aiExternalAllowed: true, setupDone: true }
   let adminUsers: AdminUser[] = [
     { id: 'u1', name: 'David Annebicque', email: 'david@iut-troyes.fr', username: 'david', admin: true, disabled: false, local: false, createdAt: now.toISOString(), lastLoginAt: hoursAgo(1), mailAccounts: 1 },
     { id: 'u2', name: 'Claire Roux', email: 'claire@iut-troyes.fr', username: 'claire', admin: false, disabled: false, local: false, createdAt: now.toISOString(), lastLoginAt: hoursAgo(30), mailAccounts: 1 },
@@ -356,6 +358,7 @@ export function createMockApi(now: Date = new Date()): Api {
         async accept(id) { return clone(Object.assign(boxOf(id), { invited: false })) },
       },
     },
+    polls: mockPolls(),
     instance: {
       async info() { return { name: 'Oscar', registration: true, supportEmail: '', legalUrl: '', privacyUrl: '', aiExternalAllowed: true, defaultAttachmentMb: 10, setupNeeded: false } },
       async setup() { return 'jeton-demo' },

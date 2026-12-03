@@ -111,6 +111,8 @@ final class NotificationCenter
                 : ['Rendez-vous imminent', '« '.(string) ($p['title'] ?? '').' » commence dans '.(int) ($p['minutes'] ?? 0).' min.'.((int) ($p['n'] ?? 0) > 0 ? ' '.(int) $p['n'].' échange(s) récent(s) avec '.(string) ($p['who'] ?? '').' dans Oscar.' : '')],
             'connectionFailed' => $l === 'en' ? ['Connection problem', 'Oscar cannot reach “'.(string) ($p['account'] ?? '').'”. Check the account in Settings.'] : ['Connexion en échec', 'Oscar n’arrive pas à joindre « '.(string) ($p['account'] ?? '').' ». Vérifie le compte dans Réglages.'],
             'sharedAdded' => $l === 'en' ? ['Shared mailbox', "$who invites you to “$subject”. Accept or decline in Settings."] : ['Boîte partagée', "$who t’invite dans « $subject ». Accepte ou refuse dans Réglages."],
+            'pollDeadline' => $l === 'en' ? ['Deadline passed', "Answers to “$subject” are closed. Keep a date or extend the deadline."] : ['Date limite passée', "Les réponses à « $subject » sont closes. Retiens une date ou repousse la limite."],
+            'pollAnswered' => $l === 'en' ? ['Answer received', "$who answered “$subject”."] : ['Réponse à un sondage', "$who a répondu à « $subject »."],
             default => $l === 'en' ? ['Notification', 'Open Oscar to see what is waiting.'] : ['Notification', 'Ouvre Oscar pour voir ce qui t’attend.'],
         };
     }

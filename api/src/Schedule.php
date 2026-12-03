@@ -3,6 +3,7 @@
 namespace App;
 
 use App\Mail\SendDueMailsMessage;
+use App\Poll\CheckPollsMessage;
 use App\Recap\CheckMeetingsMessage;
 use App\Recap\CheckRecapsMessage;
 use App\Recap\CheckRelancesMessage;
@@ -36,6 +37,7 @@ class Schedule implements ScheduleProviderInterface
             // Rendez-vous imminents : un rappel par événement, quelques minutes avant (durée réglable).
             ->add(RecurringMessage::every('1 minute', new CheckMeetingsMessage()))
             ->add(RecurringMessage::every('15 minutes', new CheckRelancesMessage()))
+            ->add(RecurringMessage::every('15 minutes', new CheckPollsMessage()))
         ;
     }
 }

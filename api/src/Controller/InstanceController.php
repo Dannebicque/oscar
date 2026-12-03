@@ -30,7 +30,7 @@ final class InstanceController extends AbstractController
         return new JsonResponse([
             'name' => $c['instanceName'], 'registration' => $c['registration'] === 'open', 'supportEmail' => $c['supportEmail'], 'legalUrl' => $c['legalUrl'],
             'privacyUrl' => $c['privacyUrl'], 'aiExternalAllowed' => $c['aiExternalAllowed'], 'defaultAttachmentMb' => $c['defaultAttachmentMb'],
-            'setupNeeded' => $this->setupNeeded(),
+            'setupNeeded' => $this->setupNeeded(), 'polls' => $c['pollsEnabled'],
         ]);
     }
 

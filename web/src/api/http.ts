@@ -187,8 +187,8 @@ export function createHttpApi(baseUrl: string): Api {
         return (await req<CalendarAccount[]>('GET', '/api/calendar-accounts')).map((a) => ({ id: a.id, label: a.label, kind: a.kind, personal: a.personal }))
       },
       async events(): Promise<CalEvent[]> {
-        const rows = await listAll<{ id: string; calendarId: string; title: string; start: string; end: string; location: string | null; attendees?: { name: string; address: string }[] }>(req, '/api/calendar-events')
-        return rows.map((e) => ({ id: e.id, calendar: e.calendarId, title: e.title, start: e.start, end: e.end, location: e.location ?? null, attendees: e.attendees ?? [] }))
+        const rows = await listAll<{ id: string; calendarId: string; title: string; start: string; end: string; location: string | null; provisional?: boolean; attendees?: { name: string; address: string }[] }>(req, '/api/calendar-events')
+        return rows.map((e) => ({ id: e.id, calendar: e.calendarId, title: e.title, start: e.start, end: e.end, location: e.location ?? null, attendees: e.attendees ?? [], ...(e.provisional ? { provisional: true } : {}) }))
       },
       teamBusy: (mailbox, from, to) => req('GET', `/api/team/busy?mailbox=${encodeURIComponent(mailbox)}&from=${encodeURIComponent(from.toISOString())}&to=${encodeURIComponent(to.toISOString())}`),
       async create(e) {
@@ -227,6 +227,32 @@ export function createHttpApi(baseUrl: string): Api {
         async remove(id) { await req('DELETE', `/api/identities/${encodeURIComponent(id)}`) },
         preview: (html) => req('POST', '/api/identities/preview', { html }),
       },
+    },
+    polls: {
+      suggest: (p) => req('POST', '/api/polls/suggest', p),
+      list: () => req('GET', '/api/polls'),
+      get: (id) => req('GET', `/api/polls/${id}`),
+      create: (p) => req('POST', '/api/polls', p),
+      update: (id, p) => req('PUT', `/api/polls/${id}`, p),
+      remove: (id) => req('DELETE', `/api/polls/${id}`),
+      send: (id) => req('POST', `/api/polls/${id}/send`),
+      addInvitees: (id, invitees) => req('POST', `/api/polls/${id}/invitees`, { invitees }),
+      resend: (id, inviteeId) => req('POST', `/api/polls/${id}/invitees/${inviteeId}/resend`),
+      choose: (id, slotId, notify) => req('POST', `/api/polls/${id}/choose`, { slotId, notify }),
+      close: (id) => req('POST', `/api/polls/${id}/close`),
+      cancel: (id, notify) => req('POST', `/api/polls/${id}/cancel`, { notify }),
+      syncCalendar: (id) => req('POST', `/api/polls/${id}/calendar`),
+      setDeadline: (id, deadline) => req('POST', `/api/polls/${id}/deadline`, { deadline }),
+      remind: (id, inviteeIds, message) => req('POST', `/api/polls/${id}/remind`, { inviteeIds, message }),
+      remote: () => req('GET', '/api/poll-subscriptions'),
+      addRemote: (link) => req('POST', '/api/poll-subscriptions', { link }),
+      refreshRemote: (id) => req('POST', `/api/poll-subscriptions/${id}/refresh`),
+      answerRemote: (id, reply, calendarId) => req('POST', `/api/poll-subscriptions/${id}/respond`, { ...reply, calendarId }),
+      forgetRemote: (id) => req('DELETE', `/api/poll-subscriptions/${id}`),
+      invitations: () => req('GET', '/api/poll-invitations'),
+      answerInvitation: (id, reply, calendarId) => req('POST', `/api/poll-invitations/${id}/respond`, { ...reply, calendarId }),
+      publicView: (token) => req('POST', '/api/public/poll', { token }, { auth: false }),
+      publicRespond: (token, reply) => req('POST', '/api/public/poll/respond', { ...reply, token }, { auth: false }),
     },
     instance: {
       info: () => req('GET', '/api/instance', undefined, { auth: false }),

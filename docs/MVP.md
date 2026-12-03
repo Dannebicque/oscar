@@ -38,6 +38,21 @@ membres, « pris par X » sans responsable désigné, anti-doublon, reprise avec
 notes internes, règle de création automatique désactivable, IA coupée par défaut sur une boîte partagée.
 Réponse assistée aux disponibilités (F-74) côté suggestion et brouillon, avec lecture libre/occupé uniquement, et pose des créneaux en provisoire dans Oscar.
 
+## Module « Sondages » (demande du propriétaire, hors cahier des charges v2 : identifiants F-90 à F-99 attribués ici)
+
+| ID | Exigence | État | Remarques |
+|---|---|---|---|
+| F-90 | Sondages de dates (vote ou prise de rendez-vous), module activable par l'administrateur | ✅ | Coupé par défaut. |
+| F-91 | Créneaux proposés depuis une phrase, validés par l'utilisateur | ✅ | Règles locales (français, un peu d'anglais) ; modèle de langage s'il est configuré, sur la phrase seule, jamais essayé contre un modèle réel. |
+| F-92 | Créneaux pré-réservés dans l'agenda | 🟡 | Écrits en CalDAV (`TENTATIVE`), confirmés ou retirés ; **pas essayé contre un vrai serveur CalDAV**. Ils figurent dans les récaps avec la mention « Provisoire ». |
+| F-93 | Diffusion par mail | ✅ | Un message par destinataire après confirmation nominative. |
+| F-94 | Répondre sans compte | ✅ | Lien personnel ; `.ics` quand la date est acquise. |
+| F-95 | Tableau de bord, et réponse depuis son Oscar (même instance) | ✅ | Présentation au choix : grille, liste, calendrier, et tableau des réponses. |
+| F-96 | Date limite de réponse | ✅ | Passée : plus de réponses, une alerte à l'organisateur ; rien n'est clos ni relancé tout seul. |
+| F-97 | Relance groupée des non-répondants | ✅ | Chaque relance relue et cochée, confirmation nominative ; une par jour et trois au plus par personne. Le plafond quotidien des relances de suivi (F-63) ne s'y applique pas. |
+| F-98 | Limite de débit sur les pages publiques | ✅ | Par adresse et par lien, fenêtre fixe. |
+| F-99 | Échange entre instances Oscar | 🟡 | À partir du lien reçu (détecté dans le mail ou collé) ; relu toutes les 15 min. **Pas essayé entre deux serveurs distincts**. Une instance en réseau interne n'est pas joignable en production (anti-SSRF). Le front et l'API doivent partager la même adresse, comme avec l'image de production. |
+
 ## Non fonctionnel
 
 | ID | État | Remarques |

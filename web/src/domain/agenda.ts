@@ -13,6 +13,7 @@ export interface NextEvent {
 export function nextEvent(events: CalEvent[], sources: CalendarSource[], now: Date, includePersonal: boolean): NextEvent {
   const personal = new Set(sources.filter((s) => s.personal).map((s) => s.id))
   const list = events
+    .filter((e) => !e.provisional) // un créneau seulement proposé n'est pas encore un rendez-vous
     .filter((e) => includePersonal || !personal.has(e.calendar))
     .filter((e) => new Date(e.end) > now)
     .sort((a, b) => a.start.localeCompare(b.start))

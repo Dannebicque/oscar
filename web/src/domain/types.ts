@@ -261,6 +261,8 @@ export interface AiUsage {
 }
 
 export interface CalEvent {
+  /** Créneau pré-réservé par un sondage (F-92). */
+  provisional?: boolean
   id: string
   calendar: string
   title: string
@@ -290,7 +292,7 @@ export interface Identity {
 }
 export type IdentityInput = Pick<Identity, 'name' | 'address' | 'replyTo' | 'signature'> & { signatureHtml?: string | null; accountId?: string }
 
-export type NotificationKind = 'replyReceived' | 'relanceDue' | 'invitation' | 'connectionFailed' | 'takenOver' | 'memberReplied' | 'scheduledFailed' | 'meetingSoon' | 'sharedAdded'
+export type NotificationKind = 'replyReceived' | 'relanceDue' | 'invitation' | 'connectionFailed' | 'takenOver' | 'memberReplied' | 'scheduledFailed' | 'meetingSoon' | 'sharedAdded' | 'pollAnswered' | 'pollDeadline'
 export interface AppNotification {
   id: string
   kind: NotificationKind
@@ -330,11 +332,14 @@ export interface InstanceInfo {
   legalUrl: string
   privacyUrl: string
   aiExternalAllowed: boolean
+  /** Module « Sondages » activé par l'administrateur (F-90). */
+  polls?: boolean
   defaultAttachmentMb: number
   setupNeeded: boolean
 }
 /** Réglages globaux modifiables par l'administrateur de l'instance. */
 export interface InstanceConfig {
+  pollsEnabled?: boolean
   instanceName: string
   registration: 'open' | 'closed'
   supportEmail: string
@@ -367,3 +372,72 @@ export interface HealthReport {
   counts: { users: number; disabled: number; admins: number; mailAccounts: number; activeLast30Days: number }
 }
 export interface AuditEntry { id: string; at: string; actor: string; action: string; target: string | null; details: Record<string, unknown> }
+
+/** Sondages et prises de rendez-vous (F-90 à F-95). */
+export type PollMode = 'vote' | 'booking'
+export type PollStatus = 'draft' | 'open' | 'closed' | 'cancelled'
+export type PollVisibility = 'hidden' | 'counts' | 'names'
+export type PollAnswer = 'yes' | 'maybe' | 'no'
+
+export interface TimeSlot { start: string; end: string }
+export interface SlotCriteria {
+  duration: number
+  from: string
+  to: string
+  ranges: [string, string][]
+  weekdays: number[]
+  excluded: { date: string | null; dateTo: string | null; weekday: number | null; from: string | null; to: string | null }[]
+}
+export interface SlotSuggestion {
+  criteria: SlotCriteria
+  /** Ce qu'Oscar a supposé faute d'être précisé : duration, period, hours. */
+  assumed: string[]
+  /** Vrai seulement si un modèle de langage a lu la phrase. */
+  ai: boolean
+  slots: TimeSlot[]
+  /** Nombre de créneaux écartés parce que déjà pris. */
+  busy: number
+  truncated: boolean
+}
+
+export interface PollSlotRow extends TimeSlot { id: string; yes: number; maybe: number; no: number; bookedBy: string | null }
+export interface PollInviteeRow {
+  id: string; email: string; name: string; sentAt: string | null; respondedAt: string | null
+  answers: Record<string, PollAnswer>; comment: string; inOscar: boolean; link: string
+  reminderCount: number; remindedAt: string | null; remindable: boolean
+}
+export interface Poll {
+  id: string; title: string; description: string; location: string; message: string
+  mode: PollMode; status: PollStatus; visibility: PollVisibility; chosenSlotId: string | null
+  calendarId: string | null; mailAccountId: string | null; createdAt: string
+  deadline: string | null; accepting: boolean
+  slots: PollSlotRow[]; invitees: PollInviteeRow[]
+}
+export interface PollInput {
+  title: string; description: string; location: string; message: string; mode: PollMode; visibility: PollVisibility
+  calendarId: string; mailAccountId: string; deadline: string | null; slots: TimeSlot[]; invitees: { email: string; name?: string }[]
+}
+export interface PollResult { poll: Poll; failed: string[]; calendarFailures?: number }
+
+export interface PollViewSlot extends TimeSlot {
+  id: string; available: boolean; mine: boolean
+  yes?: number; maybe?: number; no?: number
+  others?: { name: string; answer: PollAnswer }[]
+  /** Depuis son Oscar seulement : déjà occupé dans mon agenda. */
+  conflict?: boolean
+}
+/** Ce que voit un invité. */
+export interface PollInviteeView {
+  title: string; description: string; location: string; organizer: string
+  mode: PollMode; status: PollStatus; visibility: PollVisibility; chosenSlotId: string | null
+  me: { name: string; answers: Record<string, PollAnswer>; comment: string; respondedAt: string | null }
+  slots: PollViewSlot[]
+  ics: string | null
+  deadline: string | null
+  /** Ouvert et date limite non passée. */
+  accepting: boolean
+}
+export interface PollInvitation extends PollInviteeView { id: string; holdCalendarId: string | null }
+/** Sondage d'une autre instance d'Oscar, suivi depuis celle-ci. */
+export interface RemotePoll extends PollInvitation { host: string; gone: boolean; fetchedAt: string }
+export interface PollReply { answers?: Record<string, PollAnswer>; slotId?: string | null; comment?: string }

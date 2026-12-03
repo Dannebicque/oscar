@@ -35,6 +35,28 @@ final class CalDavProvider implements CalendarProvider
 
     public function create(CalendarAccount $account, CalendarEventData $e): void
     {
+        $this->put($account, $e, ['If-None-Match' => '*']);
+    }
+
+    public function update(CalendarAccount $account, CalendarEventData $e): void
+    {
+        $this->put($account, $e, []);
+    }
+
+    public function delete(CalendarAccount $account, string $uid): void
+    {
+        if (str_starts_with($account->getUrl(), 'demo://')) {
+            return;
+        }
+        $status = $this->http->request('DELETE', $this->eventUrl($account, $uid), $this->options($account))->getStatusCode();
+        if ($status >= 400 && $status !== 404 && $status !== 410) {
+            throw new \RuntimeException(sprintf('Le serveur d’agenda a refusé le retrait (%d).', $status));
+        }
+    }
+
+    /** @param array<string, string> $headers */
+    private function put(CalendarAccount $account, CalendarEventData $e, array $headers): void
+    {
         if (str_starts_with($account->getUrl(), 'demo://')) {
             return; // démonstration : l'événement reste en base jusqu'à la prochaine synchronisation
         }
@@ -42,12 +64,16 @@ final class CalDavProvider implements CalendarProvider
         $cal->add('VEVENT', [
             'UID' => $e->uid, 'SUMMARY' => $e->title, 'DTSTART' => $e->start->setTimezone(new \DateTimeZone('UTC')), 'DTEND' => $e->end->setTimezone(new \DateTimeZone('UTC')),
             'DTSTAMP' => new \DateTimeImmutable(),
-        ] + ($e->location !== null ? ['LOCATION' => $e->location] : []));
-        $url = rtrim($account->getUrl(), '/').'/'.rawurlencode($e->uid).'.ics';
-        $res = $this->http->request('PUT', $url, $this->options($account) + ['headers' => ['Content-Type' => 'text/calendar; charset=utf-8', 'If-None-Match' => '*'], 'body' => $cal->serialize()]);
+        ] + ($e->location !== null ? ['LOCATION' => $e->location] : []) + ($e->tentative ? ['STATUS' => 'TENTATIVE'] : []));
+        $res = $this->http->request('PUT', $this->eventUrl($account, $e->uid), $this->options($account) + ['headers' => ['Content-Type' => 'text/calendar; charset=utf-8'] + $headers, 'body' => $cal->serialize()]);
         if ($res->getStatusCode() >= 400) {
             throw new \RuntimeException(sprintf('Le serveur d’agenda a refusé l’événement (%d).', $res->getStatusCode()));
         }
+    }
+
+    private function eventUrl(CalendarAccount $account, string $uid): string
+    {
+        return rtrim($account->getUrl(), '/').'/'.rawurlencode($uid).'.ics';
     }
 
     /** @return list<CalendarEventData> */

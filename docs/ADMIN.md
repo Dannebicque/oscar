@@ -97,3 +97,15 @@ Administration > IA > « IA de l'établissement » : type de service (compatible
 - En cas de panne, Oscar revient aux règles locales (comptées en « replis » dans les indicateurs). Chaque appel peut attendre jusqu'à 25 s : prévois un modèle assez rapide.
 
 Sans serveur réglé, ce mode applique des règles locales, sans modèle de langage.
+
+## Module « Sondages et prises de rendez-vous »
+
+Coupé par défaut : Administration > Réglages > Modules. Activé, il ouvre à tous les comptes les sondages de dates, et **des pages de réponse sans connexion** (`/repondre`, avec les points d'accès `/api/public/poll` et `/api/public/poll/respond`).
+
+- `FRONT_URL` doit être l'adresse publique du front : c'est elle qui figure dans les liens envoyés. Si l'instance n'est joignable que depuis le réseau interne, les destinataires extérieurs ne pourront pas répondre.
+- Les invitations partent de la messagerie de l'organisateur, un message par destinataire (100 au plus par sondage).
+- Couper le module : les liens ne répondent plus ; les créneaux déjà inscrits restent dans les agendas (réactive-le pour les libérer).
+- Pages publiques limitées en débit (par adresse : 120 lectures et 40 réponses par minute ; par lien : 30 réponses par heure). Derrière un proxy, configure les proxys de confiance de Symfony, sinon tous les visiteurs partagent la même adresse.
+- Échange entre instances : ton serveur contacte en HTTPS l'adresse du lien qu'un utilisateur choisit d'ajouter, jamais une adresse privée ni de redirection. Le front et l'API doivent être servis à la même adresse (cas de l'image de production).
+- Le planificateur (worker) doit tourner : il signale les dates limites passées et relit les sondages des autres instances.
+- Tu ne vois ni les sondages ni les réponses.

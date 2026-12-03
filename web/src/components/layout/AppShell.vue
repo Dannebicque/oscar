@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { useAccountsStore } from '../../stores/accounts'
 import { useAuthStore } from '../../stores/auth'
+import { useInstanceStore } from '../../stores/instance'
 import { useSettingsStore } from '../../stores/settings'
 import { useSwipeNav } from '../../composables/useSwipeNav'
 import { useShortcuts } from '../../composables/useShortcuts'
@@ -25,6 +26,7 @@ import StatusBar from './StatusBar.vue'
 
 const { t } = useI18n()
 const route = useRoute()
+const instance = useInstanceStore()
 const system = useSystemStore()
 const auth = useAuthStore()
 const settings = useSettingsStore()
@@ -58,6 +60,8 @@ async function signOut() {
 
 const isDemo = import.meta.env.VITE_DEMO === 'true'
 
+const isPolls = computed(() => String(route.meta.title ?? '').startsWith('polls.'))
+
 /** aria-current sur la rubrique active, y compris pour les sous-routes (/mails/:id). */
 const isCurrent = (name: string) => route.name === name || (name === 'mails' && route.name === 'compose')
 </script>
@@ -84,6 +88,9 @@ const isCurrent = (name: string) => route.name === name || (name === 'mails' && 
         :aria-current="isCurrent(n.name) ? 'page' : undefined"
       >
         <span v-if="n.name === 'suivis'" class="orb" aria-hidden="true"><BaseIcon :name="n.icon" :size="20" /></span><BaseIcon v-else :name="n.icon" :size="22" /><span>{{ t(n.label) }}</span>
+      </RouterLink>
+      <RouterLink v-if="instance.info?.polls" to="/sondages" class="link wide" :class="{ current: isPolls }" :aria-current="isPolls ? 'page' : undefined">
+        <BaseIcon name="users" :size="22" /><span>{{ t('nav.polls') }}</span>
       </RouterLink>
       <RouterLink to="/alertes" class="link wide spacer" :class="{ current: route.name === 'alerts' }" :aria-current="route.name === 'alerts' ? 'page' : undefined" :aria-label="t('nav.alertsCount', { n: system.unreadCount }, system.unreadCount)">
         <BaseIcon name="bell" :size="22" /><span>{{ t('nav.alerts') }}</span><span v-if="system.unreadCount" class="badge" aria-hidden="true">{{ system.unreadCount }}</span>

@@ -13,6 +13,8 @@ final readonly class CalendarEventData
         public ?string $location = null,
         /** @var list<array{name: string, address: string}> participants (ORGANIZER et ATTENDEE), pour relier l'événement aux échanges de mails */
         public array $attendees = [],
+        /** Écrit comme provisoire (STATUS:TENTATIVE) : un créneau proposé, pas encore retenu (F-92). */
+        public bool $tentative = false,
     ) {
     }
 }

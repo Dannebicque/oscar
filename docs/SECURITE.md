@@ -54,6 +54,16 @@ Il ne protège pas contre la personne qui a un **accès au serveur** (base de do
 | Administration | Réservée au rôle administrateur ; dernier administrateur protégé ; journal d'audit. |
 | Envoi | **Aucun mail ne part sans un clic** ; aucune clôture ni relance automatique ; **jamais de suppression définitive de mail** (corbeille). |
 
+## Sondages (module facultatif)
+
+- Lien personnel par destinataire : jeton aléatoire de 256 bits, cherché par son empreinte, gardé chiffré ; il voyage dans le fragment de l'adresse puis dans le corps des requêtes, pas dans les journaux du serveur web. Qui a le lien peut répondre à la place de la personne (y compris l'organisateur).
+- La page publique ne montre que le sondage concerné ; les réponses des autres sont masquées par défaut.
+- « Reçus » dans Oscar exige que le message d'invitation soit dans la messagerie de l'utilisateur, pas seulement une adresse de compte identique (non vérifiée).
+- L'IA ne reçoit que la phrase saisie, jamais l'agenda ; les créneaux libres sont calculés sur place.
+- Données gardées : adresses, noms, réponses et commentaires des invités, jusqu'à la suppression du sondage ou du compte.
+- Limite de débit sur les points d'accès publics, y compris les essais de liens au hasard.
+- Sondage d'une autre instance : contacté seulement après un clic ; en production, HTTPS, pas de réseau interne, pas de redirection, réponse bornée et revalidée champ par champ. L'autre instance voit l'adresse IP de ton serveur et la réponse envoyée, rien de ton agenda.
+
 ## Ce qui n'est pas (encore) fait
 
 - **Pas d'audit de sécurité indépendant.** Le code est ouvert et testé, mais personne d'extérieur ne l'a audité.
