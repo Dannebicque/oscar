@@ -5,11 +5,13 @@
  * Les valeurs « À COMPLÉTER » font échouer `npm run build:prod` : on ne publie pas un site avec des mentions légales à trous.
  */
 const TODO = 'À COMPLÉTER'
+/** Nom provisoire du produit, volontairement visible. Oscar est le majordome, pas le produit. */
+const NAME_TODO = '[Produit]'
 const env = process.env
 
 export const config = {
   /** Nom du produit tel qu'affiché (les textes disent {name}). */
-  name: env.SITE_NAME || 'Oscar',
+  name: env.SITE_NAME || NAME_TODO,
   /** Adresse publique du site, sans barre finale (liens canoniques, plan du site). Vide en essai local. */
   url: (env.SITE_URL || '').replace(/\/$/, ''),
   /** Chemin sous lequel le site est servi (« / » si le site a son propre domaine). */
@@ -33,5 +35,6 @@ export const config = {
 
 /** Valeurs encore à compléter (pour le contrôle de publication). */
 export function todos() {
-  return Object.entries(config.legal).filter(([, v]) => v === TODO).map(([k]) => `legal.${k}`)
+  const legal = Object.entries(config.legal).filter(([, v]) => v === TODO).map(([k]) => `legal.${k}`)
+  return config.name === NAME_TODO ? ['name (SITE_NAME)', ...legal] : legal
 }

@@ -16,7 +16,7 @@ Prérequis : `npm ci` dans `web/` (la démo et les polices viennent de là). Ré
 
 | Variable | Rôle |
 |---|---|
-| `SITE_NAME` | Nom du produit (**pas définitif** : jamais écrit en dur ailleurs) |
+| `SITE_NAME` | Nom du produit (**pas encore choisi** : « [Produit] » par défaut, refusé par `build:prod` ; Oscar est le majordome) |
 | `SITE_URL` | Adresse publique : liens canoniques, plan du site |
 | `SITE_BASE` | Chemin de service (`/` par défaut ; `/oscar/` pour un sous-dossier) |
 | `SITE_CONTACT` | Adresse de contact (sinon la page renvoie vers le dépôt) |

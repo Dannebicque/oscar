@@ -88,7 +88,7 @@ ${key === 'notfound' ? '<meta name="robots" content="noindex">' : `<link rel="ca
 <a class="skip" href="#main">${esc(c.nav.skip)}</a>
 <header class="top">
   <div class="wrap bar">
-    <a class="brand" href="${prefix(lang)}" ${key === 'home' ? 'aria-current="page"' : ''}><span class="mark" aria-hidden="true">${esc(config.name.charAt(0))}</span><span>${esc(config.name)}</span></a>
+    <a class="brand" href="${prefix(lang)}" ${key === 'home' ? 'aria-current="page"' : ''}><span class="mark" aria-hidden="true">${esc(config.name.replace(/^\W+/, '').charAt(0))}</span><span>${esc(config.name)}</span></a>
     <button class="menu" type="button" aria-expanded="false" aria-controls="nav">${esc(c.nav.menu)}</button>
     <nav id="nav" class="nav" aria-label="${esc(c.nav.menu)}">
       <ul>
@@ -143,6 +143,15 @@ const pages = {
   <h2>${t(h.pillarsTitle)}</h2>
   <div class="grid3">${h.pillars.map((p) => card(p.icon, p.title, p.text)).join('')}</div>
 </div></section>
+<section class="wrap">
+  <h2>${t(h.oscarTitle)}</h2><p class="lead">${t(h.oscarText)}</p>
+  <ul class="says">${h.oscarLines.map((l) => `<li>${l.tag ? `<span class="suggest">${icon('sparkles')}${t(l.tag)}</span>` : ''}<p>${t(l.text)}</p></li>`).join('')}</ul>
+  <p class="muted">${t(h.oscarNote)}</p>
+</section>
+<section class="wrap">
+  <h2>${t(h.storiesTitle)}</h2>
+  <div class="grid3">${h.stories.map((p) => card(p.icon, p.title, p.text)).join('')}</div>
+</section>
 ${withDemo ? `<section class="wrap demo" id="demo">
   <h2>${t(h.demoTitle)}</h2><p>${t(h.demoText)}</p>
   <div class="frame" data-demo="${demoHref}" data-title="${esc(sub(h.demoTitle))}">

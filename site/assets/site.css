@@ -50,6 +50,12 @@ main:focus{outline:none}
 .chips{display:flex;flex-wrap:wrap;gap:10px;list-style:none;padding:0}
 .chips li{display:flex;align-items:center;gap:6px;padding:8px 16px;border:1px solid var(--line);border-radius:99px;background:var(--surface)}
 .chips .ico{width:20px;height:20px;margin:0}
+/* Oscar : ses propositions sont en violet, avec une icône et un texte */
+.says{list-style:none;padding:0;margin:0 0 .8em;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.says li{display:flex;flex-direction:column;align-items:flex-start;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.says p{margin:0;font-size:1.08rem}
+.suggest{display:inline-flex;align-items:center;gap:6px;padding:2px 12px;border-radius:99px;border:1px solid var(--ai);color:var(--ai);font-weight:600;font-size:.85rem}
+.suggest .ico{width:16px;height:16px;margin:0;color:inherit}
 /* Démo */
 .frame{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:32px;text-align:center;min-height:200px;display:grid;place-items:center}
 .frame.live{padding:0;overflow:hidden;box-shadow:var(--shadow)}
