@@ -3,7 +3,9 @@
 namespace App\Controller;
 
 use App\Entity\MailAccount;
+use App\Mail\ImapProbeFailed;
 use App\Mail\MailboxReaderFactory;
+use App\Mail\WebklexMailboxReader;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
 use Doctrine\ORM\EntityManagerInterface;
@@ -22,7 +24,14 @@ final class MailAccountTestController extends AbstractController
             return new JsonResponse(['title' => 'Compte inconnu'], Response::HTTP_NOT_FOUND);
         }
         try {
-            $factory->create($a)->fetchAfter('INBOX', PHP_INT_MAX - 1);
+            $reader = $factory->create($a);
+            // Connexion, identification, boîte de réception : pas de recherche par UID hors des 32 bits, qu'un serveur strict refuse.
+            $reader instanceof WebklexMailboxReader ? $reader->probe() : $reader->fetchAfter('INBOX', 0);
+        } catch (ImapProbeFailed $e) {
+            $a->markFailed($e->step.' : '.$e->detail(''));
+            $em->flush();
+
+            return new JsonResponse(['ok' => false, 'message' => $e->userMessage()]);
         } catch (\Throwable $e) {
             $a->markFailed($e->getMessage());
             $em->flush();

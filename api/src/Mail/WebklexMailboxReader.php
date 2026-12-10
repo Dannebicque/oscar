@@ -20,6 +20,26 @@ final class WebklexMailboxReader implements MailboxReader, MailboxAppender, Mail
     ) {
     }
 
+    /**
+     * Test de connexion : se connecter, s'identifier, ouvrir la boîte de réception en lecture seule (EXAMINE). Rien de plus : pas de recherche
+     * par UID, qu'un serveur strict refuse quand le numéro dépasse 32 bits.
+     *
+     * @throws ImapProbeFailed avec l'étape en cause
+     */
+    public function probe(): void
+    {
+        try {
+            $client = $this->client();
+        } catch (\Throwable $e) {
+            throw ImapProbeFailed::fromConnect($e);
+        }
+        try {
+            $client->checkFolder('INBOX');
+        } catch (\Throwable $e) {
+            throw new ImapProbeFailed('inbox', $e);
+        }
+    }
+
     public function fetchAfter(string $folder, int $afterUid): array
     {
         $client = $this->client();
@@ -227,7 +247,8 @@ final class WebklexMailboxReader implements MailboxReader, MailboxAppender, Mail
             $c = (new ClientManager())->make([
                 'host' => $this->host,
                 'port' => $this->port,
-                'encryption' => $this->encryption === 'none' ? false : $this->encryption,
+                // « tls » est le STARTTLS de l'interface (port 143) ; pour webklex, « tls » serait du chiffrement d'emblée, refusé sur 143.
+                'encryption' => match ($this->encryption) { 'none' => false, 'tls' => 'starttls', default => $this->encryption },
                 'validate_cert' => $this->validateCert,
                 'username' => $this->user,
                 'password' => $this->password,
