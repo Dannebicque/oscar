@@ -23,7 +23,7 @@ const error = computed(() => isError(props.situation))
   <div class="callout oscar" :data-tone="error ? 'danger' : 'ai'" :role="error ? 'alert' : 'group'" :aria-label="t('oscar.name')">
     <span class="face" aria-hidden="true"><OscarMark /></span>
     <div class="callout-body">
-      <component :is="`h${level}`" class="callout-title who">{{ t('oscar.name') }}<SuggestBadge v-if="suggestion && !error" :ai="ai" /></component>
+      <component :is="`h${level}`" class="callout-title who">{{ t('oscar.name') }}<SuggestBadge v-if="suggestion && !error" :ai="ai" short /></component>
       <p class="line"><slot>{{ text }}</slot></p>
       <slot name="more" />
     </div>

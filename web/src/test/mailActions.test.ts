@@ -144,7 +144,7 @@ describe('suggestion de tâche pendant la rédaction (F-73)', () => {
     await flushPromises()
     const card = wrapper.find('.taskhint')
     expect(card.exists()).toBe(true)
-    expect(card.text()).toContain('Suggestion')
+    expect(card.text()).toContain('Oscar suggère')
     const tasks = useTasksStore(pinia)
     await tasks.load()
     const before = tasks.items.length

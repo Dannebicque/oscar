@@ -41,7 +41,7 @@ describe('thèmes : chaque combinaison respecte WCAG AA', () => {
   for (const hex of CUSTOM) {
     for (const mode of MODES) {
       it(`accent libre ${hex} · ${mode} (corrigé automatiquement)`, () => {
-        for (const style of ['modern', 'retro', 'neon'] as StyleId[]) {
+        for (const style of ['butler', 'modern', 'retro', 'neon'] as StyleId[]) {
           expect(failingContrasts(buildTokens({ style, palette: 'custom', mode, customAccent: hex }))).toEqual([])
         }
       })

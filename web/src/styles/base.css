@@ -17,6 +17,10 @@
   h1 { font-size: var(--fs-xl); font-weight: 750; }
   h2 { font-size: var(--fs-lg); font-weight: 700; }
   h3 { font-size: var(--fs-md); font-weight: 700; }
+  /* Nuit et laiton : titres à empattements, en graisse moyenne ; les intertitres courts restent en police courante. */
+  :root[data-style='butler'] h1 { font-weight: 500; font-size: calc(var(--fs-xl) * 1.15); }
+  :root[data-style='butler'] h2 { font-weight: 500; font-size: calc(var(--fs-lg) * 1.1); }
+  :root[data-style='butler'] h3 { font-family: var(--font-sans); font-weight: 600; }
   a { color: var(--c-accent); text-underline-offset: 3px; }
   :focus-visible { outline: 3px solid var(--c-focus); outline-offset: 2px; border-radius: 4px; }
   [tabindex='-1']:focus { outline: none; }

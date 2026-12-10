@@ -38,6 +38,9 @@ const sub = (s) => String(s).replaceAll('{name}', config.name).replaceAll('{repo
 const t = (s) => esc(sub(s))
 
 const ICONS = {
+  oscar: '<circle cx="12" cy="12" r="10"/><path d="M6 9l6 3-6 3zM18 9l-6 3 6 3z" fill="currentColor" stroke="none"/><rect x="10.2" y="10.2" width="3.6" height="3.6" rx="1" fill="currentColor" stroke="none"/>',
+  moon: '<path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
   follow: '<path d="M4 12l5 5L20 6"/><path d="M4 6h8" opacity=".5"/>',
   sparkles: '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
   lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
@@ -82,7 +85,9 @@ ${key === 'notfound' ? '<meta name="robots" content="noindex">' : `<link rel="ca
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="${rel}assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="${rel}assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${rel}assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${rel}assets/site.css">
+<script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
 <a class="skip" href="#main">${esc(c.nav.skip)}</a>
@@ -94,6 +99,7 @@ ${key === 'notfound' ? '<meta name="robots" content="noindex">' : `<link rel="ca
       <ul>
         ${nav.map((k) => `<li><a href="${href(lang, k)}"${k === key ? ' aria-current="page"' : ''}>${esc(c.nav[k])}</a></li>`).join('\n        ')}
         <li><a class="lang" href="${href(other, key === 'notfound' ? 'home' : key)}" hreflang="${other}" lang="${other}">${esc(c.nav.language)}</a></li>
+        <li><button class="theme" type="button" aria-pressed="false" hidden>${icon('moon')}<span>${esc(c.nav.theme)}</span></button></li>
         ${hasDemo ? `<li><a class="btn small" href="${demoHref}">${esc(c.nav.demo)}</a></li>` : ''}
       </ul>
     </nav>
@@ -129,7 +135,7 @@ const pages = {
   home(lang) {
     const c = L[lang], h = c.home
     return `
-<section class="hero"><div class="wrap">
+<section class="hero"><div class="wrap hero-split"><div>
   <p class="eyebrow">${t(h.eyebrow)}</p>
   <h1>${t(h.h1)}</h1>
   <p class="lead">${t(h.lead)}</p>
@@ -138,6 +144,13 @@ const pages = {
     <a class="btn ghost" href="${href(lang, 'selfhost')}">${t(h.ctaInstall)}</a>
   </p>
   ${withDemo ? `<p class="muted">${t(h.note)}</p>` : ''}
+</div>
+<figure class="preview">
+  <p class="preview-title">${t(h.preview.title)}</p>
+  <ul>${h.preview.rows.map((r) => `<li>${icon(r.icon)}<span><strong>${t(r.who)}</strong><small>${t(r.what)}</small></span><span class="state">${t(r.state)}</span></li>`).join('')}</ul>
+  <div class="hint"><span class="suggest">${icon('oscar')}${t(h.preview.tag)}</span><p>${t(h.preview.hint)}</p></div>
+  <figcaption>${t(h.preview.caption)}</figcaption>
+</figure>
 </div></section>
 <section class="band"><div class="wrap">
   <h2>${t(h.pillarsTitle)}</h2>
@@ -145,7 +158,7 @@ const pages = {
 </div></section>
 <section class="wrap">
   <h2>${t(h.oscarTitle)}</h2><p class="lead">${t(h.oscarText)}</p>
-  <ul class="says">${h.oscarLines.map((l) => `<li>${l.tag ? `<span class="suggest">${icon('sparkles')}${t(l.tag)}</span>` : ''}<p>${t(l.text)}</p></li>`).join('')}</ul>
+  <ul class="says">${h.oscarLines.map((l) => `<li>${l.tag ? `<span class="suggest">${icon('oscar')}${t(l.tag)}</span>` : ''}<p>${t(l.text)}</p></li>`).join('')}</ul>
   <p class="muted">${t(h.oscarNote)}</p>
 </section>
 <section class="wrap">
@@ -240,7 +253,7 @@ copyFileSync(join(here, 'assets/site.css'), join(dist, 'assets/site.css'))
 copyFileSync(join(here, 'assets/site.js'), join(dist, 'assets/site.js'))
 copyFileSync(join(here, 'assets/favicon.svg'), join(dist, 'assets/favicon.svg'))
 const fonts = join(here, '../web/node_modules/@fontsource-variable')
-for (const [src, dest] of [['inter/files/inter-latin-wght-normal.woff2', 'inter'], ['inter/files/inter-latin-ext-wght-normal.woff2', 'inter-ext'], ['space-grotesk/files/space-grotesk-latin-wght-normal.woff2', 'grotesk']]) {
+for (const [src, dest] of [['inter/files/inter-latin-wght-normal.woff2', 'inter'], ['inter/files/inter-latin-ext-wght-normal.woff2', 'inter-ext'], ['newsreader/files/newsreader-latin-wght-normal.woff2', 'newsreader'], ['newsreader/files/newsreader-latin-ext-wght-normal.woff2', 'newsreader-ext']]) {
   const p = join(fonts, src)
   if (!existsSync(p)) { console.error('✗ police introuvable : ' + p + ' (lance « npm ci » dans web/)'); process.exit(1) }
   copyFileSync(p, join(dist, `assets/fonts/${dest}.woff2`))

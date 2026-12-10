@@ -23,6 +23,7 @@ const mode = computed(() => resolveTheme(s.theme, prefersDark))
 
 const modeOpts = computed(() => THEMES.map((x) => ({ value: x.id, label: t(`settings.look.themes.${x.id}`), icon: x.icon })))
 const densityOpts = computed(() => DENSITIES.map((d) => ({ value: d, label: t(`settings.look.densities.${d}`) })))
+const menuOpts = computed(() => [{ value: 'dock', label: t('settings.look.menus.dock'), icon: 'dock' }, { value: 'side', label: t('settings.look.menus.side'), icon: 'sidebar' }])
 const langOpts = computed(() => LOCALES.map((l) => ({ value: l, label: l === 'fr' ? 'Français' : 'English' })))
 
 const swatch = (p: PaletteId) => (p === 'custom' ? s.customAccent : PALETTES[p as keyof typeof PALETTES][mode.value === 'light' ? 'light' : 'dark'])
@@ -78,6 +79,7 @@ function onHex(e: Event) {
 
     <RadioGroup v-model="s.theme" name="theme" :legend="t('settings.look.theme')" :options="modeOpts" />
     <RadioGroup v-model="s.density" name="density" :legend="t('settings.look.density')" :options="densityOpts" />
+    <RadioGroup v-model="s.menu" name="menu" :legend="t('settings.look.menu')" :options="menuOpts" />
     <RadioGroup v-model="s.locale" name="locale" :legend="t('settings.look.language')" :options="langOpts" />
 
     <SwitchField v-model="s.shortcuts" :label="t('settings.look.shortcuts')" :help="t('settings.look.shortcutsHelp')" />

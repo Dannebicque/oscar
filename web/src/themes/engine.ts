@@ -6,15 +6,17 @@ import { contrast, ensureContrast, isHex, mix, readableOn } from './color'
  * contrastes WCAG AA, y compris avec un accent choisi librement (il est corrigé au besoin). Les composants ne lisent que
  * des jetons CSS (--c-*, --radius-*, …).
  */
-export type StyleId = 'modern' | 'retro' | 'neon'
-export type PaletteId = 'azur' | 'emeraude' | 'ambre' | 'corail' | 'graphite' | 'custom'
+export type StyleId = 'butler' | 'modern' | 'retro' | 'neon'
+export type PaletteId = 'nuit' | 'azur' | 'emeraude' | 'ambre' | 'corail' | 'graphite' | 'custom'
 export type ResolvedMode = 'light' | 'dark' | 'contrast'
 
 export const STYLES: { id: StyleId; icon: string }[] = [
-  { id: 'modern', icon: 'sparkles' }, { id: 'retro', icon: 'draft' }, { id: 'neon', icon: 'sun' },
+  { id: 'butler', icon: 'moon' }, { id: 'modern', icon: 'sparkles' }, { id: 'retro', icon: 'draft' }, { id: 'neon', icon: 'sun' },
 ]
 /** Accent de base par mode. Le violet est réservé à l'IA : aucune palette ne l'utilise. */
 export const PALETTES: Record<Exclude<PaletteId, 'custom'>, { light: string; dark: string }> = {
+  // Bleu nuit en clair, laiton en sombre : la palette par défaut.
+  nuit: { light: '#14213d', dark: '#d9b25f' },
   azur: { light: '#2457d6', dark: '#7aa2ff' },
   emeraude: { light: '#047857', dark: '#34d399' },
   ambre: { light: '#b45309', dark: '#fbbf24' },
@@ -22,7 +24,7 @@ export const PALETTES: Record<Exclude<PaletteId, 'custom'>, { light: string; dar
   graphite: { light: '#334155', dark: '#cbd5e1' },
 }
 /** Néon, mode sombre : les mêmes palettes, mais saturées au maximum (tubes de néon). Le contraste reste corrigé par `ensureOnAll`. */
-const NEON_DARK: Record<Exclude<PaletteId, 'custom'>, string> = { azur: '#22e4ff', emeraude: '#3dff8f', ambre: '#ffd23f', corail: '#ff3fa4', graphite: '#e6edff' }
+const NEON_DARK: Record<Exclude<PaletteId, 'custom'>, string> = { nuit: '#ffd76a', azur: '#22e4ff', emeraude: '#3dff8f', ambre: '#ffd23f', corail: '#ff3fa4', graphite: '#e6edff' }
 export const PALETTE_IDS = [...Object.keys(PALETTES), 'custom'] as PaletteId[]
 
 export interface ThemeInput { style: StyleId; palette: PaletteId; mode: ResolvedMode; customAccent?: string }
@@ -35,6 +37,11 @@ interface Status { fg: string; soft: string }
 function neutrals(style: StyleId, mode: ResolvedMode): Neutrals {
   if (mode === 'contrast') return { bg: '#000000', surface: '#000000', surface2: '#14141f', border: '#ffffff', borderStrong: '#ffffff', text: '#ffffff', muted: '#f0f0f0' }
   const t: Record<StyleId, Record<'light' | 'dark', Neutrals>> = {
+    // Nuit et laiton : blanc net, encre bleu nuit, filets fins.
+    butler: {
+      light: { bg: '#f5f6f8', surface: '#ffffff', surface2: '#eef0f4', border: '#e1e4eb', borderStrong: '#737d94', text: '#14213d', muted: '#525c73' },
+      dark: { bg: '#0f1626', surface: '#151e31', surface2: '#1d2840', border: '#2a3550', borderStrong: '#8d98b3', text: '#eef0f5', muted: '#aab3c7' },
+    },
     modern: {
       light: { bg: '#f4f6f9', surface: '#ffffff', surface2: '#eef1f5', border: '#e4e8ee', borderStrong: '#7a8697', text: '#1b2430', muted: '#4f5a69' },
       dark: { bg: '#0e1420', surface: '#161e2c', surface2: '#1f2938', border: '#2b3850', borderStrong: '#8794ac', text: '#eaf0fa', muted: '#aab6c9' },
@@ -99,7 +106,9 @@ export function buildTokens(input: ThemeInput): Tokens {
   // Le survol s'éloigne de la couleur du texte (texte blanc → fond plus foncé), pour ne jamais perdre en lisibilité.
   const hoverTry = mix(a.base, onPrimary === '#ffffff' ? '#000000' : '#ffffff', 0.15)
   const hover = input.mode === 'contrast' ? '#fff08a' : contrast(onPrimary, hoverTry) >= 4.5 ? hoverTry : a.base
-  const softBg = input.mode === 'contrast' ? '#000000' : mix(n.surface, a.base, dark ? 0.2 : 0.1)
+  // Dilués, le bleu nuit vire au gris et le laiton à l'olive : les teintes douces de « Nuit » partent d'un bleu plus franc.
+  const tint = input.palette === 'nuit' ? (input.mode === 'light' ? '#3563c9' : '#5b84e0') : a.base
+  const softBg = input.mode === 'contrast' ? '#000000' : mix(n.surface, tint, dark ? 0.2 : 0.09)
   const onSoft = ensureOnAll(a.text, [softBg], 4.5)
   const focus = input.mode === 'contrast' ? '#ffe14d' : ensureContrast(a.base, n.surface, 3)
 
@@ -121,6 +130,15 @@ export function buildTokens(input: ThemeInput): Tokens {
 /** Forme, relief et typographie propres à chaque style. */
 function styleTokens(style: StyleId, mode: ResolvedMode, accent: string, n: Neutrals): Tokens {
   const high = mode === 'contrast'
+  if (style === 'butler') {
+    return {
+      '--font-sans': "'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", '--font-display': "'Newsreader Variable', 'Iowan Old Style', Palatino, Georgia, serif",
+      '--radius-sm': '3px', '--radius-md': '3px', '--radius-lg': '4px', '--radius-pill': '3px', '--bw': '1px', '--bw-card': '1px',
+      // Aucun relief sur les cartes : les filets suffisent. Seul ce qui flotte (fenêtres, menus) projette une ombre.
+      '--shadow-1': 'none', '--shadow-2': mode === 'light' ? '0 12px 32px rgb(20 33 61 / 0.18)' : '0 12px 32px rgb(0 0 0 / 0.6)', '--glow': 'none', '--tracking': '-0.003em', '--label-case': 'none',
+      '--fs-base-scale': '1', '--bg-image': 'none', '--bg-size': 'auto', '--hover-lift': '0px',
+    }
+  }
   if (style === 'retro') {
     return {
       '--font-sans': "'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace", '--font-display': "'JetBrains Mono Variable', ui-monospace, Menlo, monospace",

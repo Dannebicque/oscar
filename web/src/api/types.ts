@@ -16,6 +16,8 @@ export class ApiError extends Error {
 
 /** Brouillon préparé par Oscar ; `ai` : écrit par un modèle de langage (et non par un texte type). */
 export interface Draft { body: string; ai: boolean }
+/** Ce qu'on demande à Oscar de faire d'un texte qu'on a écrit. */
+export type RewriteIntent = 'fix' | 'clearer' | 'shorter' | 'warmer' | 'formal'
 
 export interface SuivisApi {
   list(): Promise<Suivi[]>
@@ -63,6 +65,8 @@ export interface MailApi {
   hints(id: string): Promise<MailHints>
   /** Brouillon de réponse préparé par Oscar (jamais envoyé) ; `slots` : créneaux choisis, déjà formatés. */
   replyDraft(id: string, p: { tone: 'warm' | 'short'; slots: string[] }): Promise<Draft>
+  /** Reformule un texte écrit par l'utilisateur : une proposition, rien n'est envoyé ni enregistré. */
+  rewrite(p: { text: string; intent: RewriteIntent; identityId?: string; mailId?: string }): Promise<{ text: string; ai: boolean }>
   /** Pièces jointes d'un mail : métadonnées seulement, lues à la demande. */
   attachments(id: string): Promise<Attachment[]>
   /** Télécharge une pièce jointe (jamais affichée dans l'application). */

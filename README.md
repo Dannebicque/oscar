@@ -56,7 +56,7 @@ Les widgets interactifs reposent sur des bibliothèques maintenues plutôt que s
 
 ## Thèmes et design system
 
-Un thème = un **style** (forme, relief, typographie : Moderne, Rétro, Néon) × une **palette** d'accent (Azur, Émeraude, Ambre, Corail,
+Un thème = un **style** (forme, relief, typographie : Nuit et laiton par défaut, Moderne, Rétro, Néon) × une **palette** d'accent (Nuit, Azur, Émeraude, Ambre, Corail,
 Graphite, ou une couleur libre) × un **mode** (automatique, clair, sombre, contraste élevé). Tout est calculé dans
 `web/src/themes/engine.ts` et appliqué par jetons CSS sur `<html>` ; un accent choisi librement est corrigé pour rester lisible.
 **Chaque combinaison est vérifiée par test contre WCAG 2.2 AA** (`web/src/test/themes.test.ts` : 60 combinaisons + accents libres).

@@ -68,7 +68,7 @@ const items = computed<SlotItem[]>(() => (poll.value?.slots ?? []).map((s) => {
   return {
     key: s.id, start: s.start, end: s.end, pressed: chosenOne || !!s.bookedBy, readonly: !(p.status === 'open' && p.mode === 'vote'),
     icon: chosenOne ? 'checkCircle' : s.id === best.value ? 'bulb' : p.mode === 'booking' ? (s.bookedBy ? 'user' : 'clock') : 'users',
-    text: chosenOne ? `${t('polls.answer.chosen')} · ${text}` : s.id === best.value ? `${t('common.autoBadge')} · ${text}` : text,
+    text: chosenOne ? `${t('polls.answer.chosen')} · ${text}` : s.id === best.value ? `${t('common.oscarBadge')} · ${text}` : text,
   }
 }))
 function pickSlot(key: string) {

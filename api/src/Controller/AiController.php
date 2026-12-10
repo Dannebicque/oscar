@@ -3,9 +3,12 @@
 namespace App\Controller;
 
 use App\Ai\AiProviderRegistry;
+use App\Ai\ExternalAiProvider;
 use App\Entity\AiCall;
 use App\Entity\CalendarEvent;
+use App\Entity\Identity;
 use App\Entity\Mail;
+use App\Entity\SharedMailbox;
 use App\Entity\Suivi;
 use App\Entity\User;
 use App\Entity\UserSettings;
@@ -21,6 +24,7 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 /** Suggestions de l'IA : elle propose et prépare, elle ne décide ni n'envoie (§5). */
 final class AiController extends AbstractController
 {
+    private const MAX_REWRITE = 8000;
     private const NONE = ['availability' => null, 'event' => null, 'task' => null, 'suggestFollow' => false, 'summary' => null, 'fromModel' => []];
 
     public function __construct(private readonly EntityManagerInterface $em, private readonly AiProviderRegistry $registry, private readonly MailboxReaderFactory $factory)
@@ -96,6 +100,79 @@ final class AiController extends AbstractController
         $this->em->flush();
 
         return new JsonResponse(['task' => $a->task, 'ai' => \in_array('task', $a->fromModel, true)]);
+    }
+
+    /**
+     * Reformulation d'un message que l'utilisateur rédige : une proposition, qu'il accepte ou non ; rien n'est envoyé ni enregistré.
+     * Il faut un modèle de langage. Refusée si l'IA est coupée, ou interdite sur la boîte d'envoi ou celle du mail auquel on répond.
+     */
+    #[Route('/api/ai/rewrite', methods: ['POST'])]
+    public function rewrite(Request $request, #[CurrentUser] User $user): JsonResponse
+    {
+        $in = json_decode($request->getContent(), true) ?: [];
+        $text = trim(\is_string($in['text'] ?? null) ? $in['text'] : '');
+        $intent = \is_string($in['intent'] ?? null) ? $in['intent'] : '';
+        if (!isset(ExternalAiProvider::REWRITES[$intent])) {
+            return new JsonResponse(['title' => 'Choisis ce que je dois faire du texte.'], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+        if ($text === '') {
+            return new JsonResponse(['title' => 'Écris d’abord ton message, je le reformule ensuite.'], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+        // Jamais tronqué en silence : la proposition remplace le texte entier.
+        if (mb_strlen($text) > self::MAX_REWRITE) {
+            return new JsonResponse(['title' => 'Ce texte est trop long pour être reformulé d’un coup (8 000 caractères au plus).'], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+        $provider = $this->registry->for((string) $this->settings($user)['aiMode'], $user);
+        if ($provider === null) {
+            return new JsonResponse(['title' => 'L’IA est coupée dans Réglages.'], Response::HTTP_FORBIDDEN);
+        }
+        $boxes = $this->boxesAllowAi($user, \is_string($in['identityId'] ?? null) ? $in['identityId'] : '', \is_string($in['mailId'] ?? null) ? $in['mailId'] : '');
+        if ($boxes === null) {
+            return new JsonResponse(['title' => 'Boîte ou mail inconnu'], Response::HTTP_NOT_FOUND);
+        }
+        if (!$boxes) {
+            return new JsonResponse(['title' => 'L’IA est désactivée pour cette boîte.'], Response::HTTP_FORBIDDEN);
+        }
+        if (!$provider instanceof ExternalAiProvider) {
+            return new JsonResponse(['title' => 'Pour reformuler, il me faut un modèle de langage, et aucun n’est branché. Tu peux en choisir un dans Réglages, ou le demander à ton administrateur.'], Response::HTTP_CONFLICT);
+        }
+        $out = $provider->rewrite($text, $intent);
+        // Le texte est parti au modèle, qu'il ait bien répondu ou non : l'appel est journalisé, sans le contenu.
+        $this->em->persist((new AiCall($provider->name(), 'rewrite', sprintf('rédaction, %d caractères, %s', mb_strlen($text), $intent), ['chars' => mb_strlen($out ?? '')], $this->byModel($provider)))->setOwner($user));
+        $this->em->flush();
+        if ($out === null) {
+            return new JsonResponse(['title' => 'Je n’ai pas pu reformuler : le modèle ne répond pas comme prévu. Ton texte n’a pas changé, réessaie dans un instant.'], Response::HTTP_BAD_GATEWAY);
+        }
+
+        return new JsonResponse(['text' => $out, 'ai' => true]);
+    }
+
+    /** La boîte d'envoi et le mail d'origine acceptent-ils l'IA ? null : l'un des deux n'est pas à cet utilisateur. */
+    private function boxesAllowAi(User $user, string $identityId, string $mailId): ?bool
+    {
+        $allowed = true;
+        if (str_starts_with($identityId, 'shared:')) {
+            $box = $this->em->find(SharedMailbox::class, substr($identityId, 7));
+            if ($box === null || $box->memberOf($user) === null) {
+                return null;
+            }
+            $allowed = $box->isAiEnabled();
+        } elseif ($identityId !== '') {
+            $identity = $this->em->find(Identity::class, $identityId);
+            if ($identity === null || $identity->getOwner()->getId() !== $user->getId()) {
+                return null;
+            }
+            $allowed = $identity->getAccount()->isAiAllowed();
+        }
+        if ($mailId !== '') {
+            $mail = $this->em->find(Mail::class, $mailId);
+            if ($mail === null || $mail->getOwner()?->getId() !== $user->getId()) {
+                return null;
+            }
+            $allowed = $allowed && $mail->getAccount()->isAiAllowed() && ($mail->getSharedMailbox() === null || $mail->getSharedMailbox()->isAiEnabled());
+        }
+
+        return $allowed;
     }
 
     /** Brouillon de réponse à un mail : l'utilisateur choisit le ton et les créneaux, relit, puis envoie lui-même. */

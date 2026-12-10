@@ -16,6 +16,8 @@ export interface Settings {
   palette: PaletteId
   customAccent: string
   density: Density
+  /** Menu principal : flottant en bas, Suivis au centre (par défaut), ou barre sur le côté (en bas sur téléphone) (U-01). */
+  menu: 'side' | 'dock'
   aiMode: AiMode
   /** Délai avant relance, en heures (F-54). */
   relanceHours: 24 | 48 | 72 | 168
@@ -53,7 +55,7 @@ export interface Settings {
 }
 
 export const DEFAULTS: Settings = {
-  locale: 'fr', theme: 'system', style: 'modern', palette: 'azur', customAccent: '#2457d6', density: 'normal', oscarTone: 'light', shortcuts: true, confirmDelete: true, meetingLeadMinutes: 15, vacationFrom: '', vacationTo: '', vacationMessage: '', undoSendSeconds: 10, aiMode: 'university', relanceHours: 48, businessDays: true, dailyCap: 5,
+  locale: 'fr', theme: 'system', style: 'butler', palette: 'nuit', customAccent: '#2457d6', density: 'normal', menu: 'dock', oscarTone: 'light', shortcuts: true, confirmDelete: true, meetingLeadMinutes: 15, vacationFrom: '', vacationTo: '', vacationMessage: '', undoSendSeconds: 10, aiMode: 'university', relanceHours: 48, businessDays: true, dailyCap: 5,
   recapMorning: '08:00', recapEvening: '17:30', recapEmail: true, recapHome: true, includePersonalCalendar: false,
   shareBusy: false, aiSuggestFollow: true, aiSuggestTasks: true, aiDraftRelance: true, notifyChannels: {}, dirShowDepartment: true, dirShowPhone: false,
 }
@@ -82,6 +84,7 @@ export function parseSettings(raw: string | null): Settings {
     if (!isPaletteId(out.palette)) out.palette = DEFAULTS.palette
     if (!isHexAccent(out.customAccent)) out.customAccent = DEFAULTS.customAccent
     if (!DENSITIES.includes(out.density)) out.density = DEFAULTS.density
+    if (!['side', 'dock'].includes(out.menu)) out.menu = DEFAULTS.menu
     if (out.locale !== 'fr' && out.locale !== 'en') out.locale = DEFAULTS.locale
     if (!['university', 'external', 'off'].includes(out.aiMode)) out.aiMode = DEFAULTS.aiMode
     if (![0, 5, 10, 15, 30].includes(out.meetingLeadMinutes)) out.meetingLeadMinutes = DEFAULTS.meetingLeadMinutes

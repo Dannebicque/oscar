@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useFormat } from '../../composables/useFormat'
 import type { Connection } from '../../domain/types'
@@ -21,10 +21,10 @@ const selected = ref<Connection | null>(null)
 const ICON = { ok: 'checkCircle', syncing: 'refresh', error: 'alert' } as const
 const name = (c: Connection) => t(`status.${c.id}`)
 const label = (c: Connection) => (c.id === 'ai' ? t(`status.aiMode.${settings.s.aiMode}`) : name(c))
-const SERVICE = { mail: 'mail', calendar: 'calendar', google: 'calendar', ai: 'sparkles' } as Record<string, string>
 const shortName = (c: Connection) => t(`status.short.${c.id === 'ai' ? settings.s.aiMode : c.id}`)
 const stateText = (c: Connection) => (c.state === 'ok' && c.id !== 'ai' ? t('status.okShort') : t(`status.${c.state}`))
-const summaryKey = computed(() => (system.hasError ? 'error' : 'ok'))
+/** Détail au survol ; le clic ouvre la fenêtre (clavier et tactile). */
+const hint = (c: Connection) => `${label(c)} : ${stateText(c)}\n${c.lastOk ? t('status.lastOk', { when: fmt.dateTime(c.lastOk) }) : t('status.neverOk')}`
 
 async function retry(c: Connection) {
   await system.syncNow()
@@ -39,15 +39,13 @@ async function retry(c: Connection) {
   <section class="status" :aria-label="t('status.label')">
     <ul class="conns">
       <li v-for="c in system.connections" :key="c.id">
-        <button type="button" class="conn" :class="c.state" :title="`${label(c)} : ${stateText(c)}`" :aria-label="`${label(c)} : ${stateText(c)}. ${t('status.details')}`" @click="selected = c">
-          <BaseIcon :name="SERVICE[c.id] ?? 'alert'" :size="16" :class="{ ai: c.id === 'ai' }" />
+        <button type="button" class="conn" :class="c.state" :title="hint(c)" :aria-label="`${label(c)} : ${stateText(c)}. ${t('status.details')}`" @click="selected = c">
+          <BaseIcon :name="ICON[c.state]" :size="14" class="state" />
           <span>{{ shortName(c) }}</span>
-          <BaseIcon :name="ICON[c.state]" :size="16" class="state" />
-          <span v-if="c.state !== 'ok'" class="txt">{{ stateText(c) }}</span>
+          <span v-if="c.state !== 'ok'" class="txt">· {{ stateText(c) }}</span>
         </button>
       </li>
     </ul>
-    <p class="summary" :class="summaryKey"><BaseIcon :name="ICON[summaryKey]" :size="16" /><span class="sr-only">{{ t('status.label') }} : </span>{{ system.hasError ? t('status.error') : t('status.okShort') }}</p>
     <p v-if="system.lastSync" class="sync">{{ t('status.lastSync', { time: fmt.time(system.lastSync) }) }}</p>
     <RouterLink to="/journal" class="journal">{{ t('status.journal') }}</RouterLink>
   </section>
@@ -66,18 +64,18 @@ async function retry(c: Connection) {
 </template>
 
 <style scoped>
-.status { grid-area: status; position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: var(--space-3); padding: var(--space-1) var(--space-4); background: var(--c-surface-2); border-top: 1px solid var(--c-border); font-size: var(--fs-sm); min-height: 44px; }
-.conns { display: flex; gap: var(--space-2); flex: 1; min-width: 0; overflow-x: auto; }
-.conn { display: inline-flex; align-items: center; gap: 6px; min-height: var(--target); padding: 0 var(--space-3); border: var(--bw) solid var(--c-border); background: var(--c-surface); border-radius: 999px; color: var(--c-text); white-space: nowrap; }
-.conn:hover { background: var(--c-surface-2); border-color: var(--c-text-muted); }
-.conn .state { color: var(--c-text-muted); }
+/* Discrète : l'état (forme et couleur de l'icône) et un nom en petit ; le détail au survol ou au clic (F-77). */
+.status { --bar-h: 32px; grid-area: status; position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-3); background: var(--c-surface-2); border-top: 1px solid var(--c-border); font-size: 0.75rem; color: var(--c-text-muted); }
+.conns { display: flex; gap: var(--space-1); flex: 1; min-width: 0; overflow-x: auto; }
+.conn { display: inline-flex; align-items: center; gap: 5px; min-height: var(--bar-h); padding: 0 var(--space-2); border: 0; background: transparent; border-radius: var(--radius-sm); color: inherit; font: inherit; white-space: nowrap; cursor: pointer; }
+.conn:hover { color: var(--c-text); background: var(--c-surface); }
+.conn:focus-visible { outline-offset: -3px; }
 .conn.ok .state { color: var(--c-success); }
-.conn.error { color: var(--c-danger); font-weight: 700; border-color: var(--c-danger); }
-.conn.error .state { color: var(--c-danger); }
-.conn .ai { color: var(--c-ai); }
-.summary { display: none !important; align-items: center; gap: 6px; flex: 1; }
-.summary.error { color: var(--c-danger); font-weight: 700; }
-.sync { color: var(--c-text-muted); white-space: nowrap; }
-.journal { min-height: var(--target); display: inline-flex; align-items: center; }
-@media (max-width: 720px) { .conn { padding: 0 var(--space-2); } .conn > span:not(.txt) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } .conn .txt { display: none; } .sync { display: none; } }
+.conn.syncing .state { color: var(--c-warn); }
+.conn.error { color: var(--c-danger); font-weight: 700; }
+.sync { white-space: nowrap; }
+.journal { min-height: var(--bar-h); display: inline-flex; align-items: center; color: inherit; }
+/* Au doigt, les cibles reprennent leurs 44 px. */
+@media (pointer: coarse) { .status { --bar-h: var(--target); } }
+@media (max-width: 720px) { .status { padding: 0 var(--space-2); gap: var(--space-2); } .conn { padding: 0 var(--space-1); } .conn .txt, .sync { display: none; } }
 </style>

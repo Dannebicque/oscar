@@ -183,6 +183,11 @@ export function createMockApi(now: Date = new Date()): Api {
           : `Bonjour ${first},\n\n${list ? `Voici mes disponibilités :\n${list}\n\nDis-moi ce qui te convient, je confirme aussitôt.` : 'Merci pour ton message. Je regarde cela et je reviens vers toi rapidement.'}\n\nCordialement,\nDavid`
         return { body, ai: false }
       },
+      // Démo sans modèle : une simple mise au propre, jamais présentée comme de l'IA.
+      async rewrite({ text }) {
+        const tidy = text.replace(/[ \t]+/g, ' ').replace(/(^|[.!?]\s+)(\p{Ll})/gu, (_, a: string, b: string) => a + b.toUpperCase())
+        return { text: tidy, ai: false }
+      },
       async move(id, folder) { mails = mails.map((x) => (x.id === id ? { ...x, folder } : x)) },
       folders: {
         async list() { return clone(mockFolders) },

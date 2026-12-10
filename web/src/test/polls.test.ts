@@ -39,8 +39,8 @@ describe('sondages (F-90 à F-95)', () => {
     await wrapper.find('#pe-sentence').setValue('des créneaux de 15 minutes la semaine prochaine')
     await press('Proposer des créneaux')
     expect(document.body.textContent).toContain('Non précisé, j’ai supposé : les horaires.')
-    expect(document.body.textContent).toContain('Suggestion')
-    expect(document.body.textContent).not.toContain('Suggéré par l’IA')
+    expect(document.body.textContent).toContain('Oscar suggère')
+    expect(document.body.textContent).not.toContain('avec l’IA')
     expect(document.body.textContent).toContain('Aucun créneau retenu')
     expect(await audit()).toEqual([])
     // Grille par défaut : un toucher écarte un créneau, la liste et le calendrier montrent les mêmes.

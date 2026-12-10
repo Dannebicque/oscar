@@ -27,8 +27,8 @@ describe('apparence : style, palette, accent libre', () => {
   it('chaque style et chaque palette est proposé, avec un aperçu fidèle', async () => {
     const { wrapper } = await mountApp(AppearancePanel)
     const radios = wrapper.findAll('button[role="radio"]').map((r) => r.attributes('value'))
-    for (const v of ['modern', 'retro', 'neon', 'azur', 'emeraude', 'ambre', 'corail', 'graphite', 'custom']) expect(radios).toContain(v)
-    expect(wrapper.findAll('.tp')).toHaveLength(3)
+    for (const v of ['butler', 'modern', 'retro', 'neon', 'nuit', 'azur', 'emeraude', 'ambre', 'corail', 'graphite', 'custom']) expect(radios).toContain(v)
+    expect(wrapper.findAll('.tp')).toHaveLength(4)
   })
 
   it('une couleur libre trop pâle est corrigée, et l’interface le dit', async () => {
@@ -72,9 +72,17 @@ describe('apparence : style, palette, accent libre', () => {
     const { wrapper } = await mountApp(AppearancePanel)
     useSettingsStore().s.theme = 'contrast'
     await flushPromises()
-    for (const st of ['modern', 'retro', 'neon']) {
+    for (const st of ['butler', 'modern', 'retro', 'neon']) {
       await wrapper.find(`button[role="radio"][value="${st}"]`).trigger('click')
       expect(document.documentElement.style.getPropertyValue('--c-primary')).toBe('#ffe14d')
     }
+  })
+})
+
+describe('menu au choix (U-01)', () => {
+  it('menu flottant par défaut, barre latérale conservée, valeur inconnue écartée', () => {
+    expect(parseSettings(null).menu).toBe('dock')
+    expect(parseSettings('{"menu":"side"}').menu).toBe('side')
+    expect(parseSettings('{"menu":"ailleurs"}').menu).toBe('dock')
   })
 })

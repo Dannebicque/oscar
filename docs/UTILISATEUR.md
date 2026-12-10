@@ -62,6 +62,7 @@ Les destinataires répondent **sans compte**. Un destinataire qui utilise la mê
 ## Écrire un mail
 
 - **De** : si tu as plusieurs identités (alias, fonction), choisis laquelle écrit. Elle est choisie d'office quand tu réponds à un mail adressé à l'un de tes alias ou à une boîte partagée. Les noms, adresses « Répondre à » et **signatures** (texte ou HTML) se règlent dans Réglages > Comptes et agendas.
+- **Reformuler avec Oscar** : écris ton message, choisis « Corriger », « Plus clair », « Plus court », « Plus cordial » ou « Plus formel », puis « Proposer une version ». La proposition s'affiche à côté : ton texte ne change que si tu cliques « Remplacer mon texte », et « Revenir à mon texte » l'annule. Seul ce que tu as écrit part au modèle (ni objet, ni destinataires, ni signature, ni message cité). Il faut un modèle de langage (celui de ton établissement ou un fournisseur externe) ; sans lui, Oscar te le dit. Indisponible si l'IA est coupée ou interdite sur la boîte.
 - **Pièces jointes** : glisse tes fichiers n'importe où sur la page, ou « Parcourir… » pour en choisir plusieurs. La limite de ton compte et la place utilisée sont affichées en permanence (10 Mo par défaut, de 1 à 25 Mo selon ton fournisseur).
 - **Suivre la réponse** : coché d'office quand le message attend visiblement une réponse ; modifiable. Le suivi n'est créé que si le message est réellement parti.
 - **Annuler l'envoi** : après « Envoyer », le message attend quelques secondes (10 par défaut, réglable ou désactivable) ; tu peux l'annuler, il revient dans l'éditeur.
@@ -89,7 +90,7 @@ Quand une équipe partage une adresse, tous ses membres reçoivent chaque mail. 
 
 ## L'IA
 
-L'IA **suggère et prépare** : résumé d'un mail, brouillon de réponse, tâche ou rendez-vous repérés, créneaux libres, brouillon de relance. Tout ce qu'elle propose porte la pastille violette « Suggéré par l'IA » et attend ton clic.
+L'IA **suggère et prépare** : résumé d'un mail, brouillon de réponse, tâche ou rendez-vous repérés, créneaux libres, brouillon de relance. Tout ce qu'elle propose porte la pastille violette « Oscar suggère » (« avec l'IA » quand un modèle de langage a répondu) et attend ton clic.
 
 - Par défaut, c'est l'IA **de ton établissement**. Tu peux en choisir une externe dans Réglages (si ton administrateur l'autorise), ou couper l'IA.
 - Un mail n'est jamais pris pour une consigne : son texte est traité comme une donnée.
@@ -111,7 +112,7 @@ Réglages > **Mon compte** : changer ton mot de passe, **exporter toutes tes don
 
 ## Accessibilité
 
-Interface utilisable au clavier et au lecteur d'écran ; un état n'est **jamais** dit par la couleur seule (toujours une icône et un texte) ; cibles tactiles d'au moins 44 px ; contraste vérifié (WCAG AA) pour chaque style et chaque palette ; trois styles (Moderne, Rétro, Néon), thème clair, sombre ou contraste élevé, densité réglable, français et anglais.
+Interface utilisable au clavier et au lecteur d'écran ; un état n'est **jamais** dit par la couleur seule (toujours une icône et un texte) ; cibles tactiles d'au moins 44 px ; contraste vérifié (WCAG AA) pour chaque style et chaque palette ; quatre styles (Nuit et laiton, Moderne, Rétro, Néon), menu flottant en bas ou sur le côté, thème clair, sombre ou contraste élevé, densité réglable, français et anglais.
 
 ## Le ton d'Oscar
 

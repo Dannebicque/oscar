@@ -46,4 +46,5 @@ async function undo(toast: (typeof ui.toasts)[number]) {
 .toast[data-state='closed'] { display: none; }
 :root[data-theme='contrast'] .toast { border: 2px solid var(--c-text); }
 @media (max-width: 720px) { .toasts { bottom: 128px; } }
+:root[data-menu='dock'] .toasts { bottom: 150px; }
 </style>

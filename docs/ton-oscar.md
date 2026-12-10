@@ -12,7 +12,7 @@ chaque phrase d'Oscar est vérifiée par test (`web/src/test/oscar.test.ts`).
 4. **Humour léger, qui disparaît dès qu'il y a une erreur** : un message d'erreur est d'abord clair, sans trait d'esprit ni point d'exclamation.
 5. **Toujours une action proposée** : une question qui invite à choisir (« tu la relis ? ») ou un verbe d'action (« réessaie », « vérifie »).
    Seules les phrases purement informatives (bonjour, « plus de rendez-vous », « c'est clos ») en sont dispensées.
-6. **Identifiable** : tout ce qu'Oscar propose porte son nom, son visage (nœud papillon) et la pastille « Suggéré par l'IA ».
+6. **Identifiable** : tout ce qu'Oscar propose porte son nom, son visage (nœud papillon) et la pastille « Oscar suggère » (« Oscar suggère avec l'IA » si un modèle de langage a répondu).
 7. **Pas de jargon technique** : jamais un code, une trace ou « null ».
 
 ## Où vivent les phrases

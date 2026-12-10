@@ -109,6 +109,7 @@ export function createHttpApi(baseUrl: string): Api {
       },
       async hints(id) { return req('GET', `/api/mails/${encodeURIComponent(id)}/hints`) },
       async replyDraft(id, p) { const r = await req<{ body: string; ai?: boolean }>('POST', `/api/mails/${encodeURIComponent(id)}/reply-draft`, p); return { body: r.body, ai: r.ai === true } },
+      async rewrite(p) { const r = await req<{ text: string; ai?: boolean }>('POST', '/api/ai/rewrite', p); return { text: r.text, ai: r.ai === true } },
       async move(id, folder) {
         const target = folder.startsWith('f:') ? folder.slice(2) : ({ inbox: 'INBOX', archive: 'Archive', trash: 'Trash' } as Record<string, string>)[folder]
         await req('POST', `/api/mails/${encodeURIComponent(id)}/move`, { folder: target })

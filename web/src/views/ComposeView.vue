@@ -8,6 +8,7 @@ import OscarMark from '../components/OscarMark.vue'
 import SuggestBadge from '../components/ui/SuggestBadge.vue'
 import BaseButton from '../components/ui/BaseButton.vue'
 import AttachmentDropzone from '../components/mail/AttachmentDropzone.vue'
+import RewriteAssist from '../components/mail/RewriteAssist.vue'
 import BaseDialog from '../components/ui/BaseDialog.vue'
 import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import CheckboxField from '../components/ui/CheckboxField.vue'
@@ -65,6 +66,10 @@ watch(identityId, (next, prev) => {
   const b = signatureOf(to)
   if (a !== b && body.value.includes(a)) body.value = body.value.replace(a, b)
 })
+/** Là où s'arrête ce que l'utilisateur écrit : sa signature, ou l'en-tête d'un message transféré. */
+const writtenMarks = computed(() => [signature(), t('compose.forwarded', { who: '', date: '' }).split('\n')[0]!])
+/** Un texte remplacé à sa demande compte comme retouché : le brouillon préparé ne l'écrase plus. */
+const rewritten = (v: string) => { body.value = v; edited.value = true }
 const follow = ref(false)
 const aiPicked = ref(false)
 const delayHours = ref<number>(settings.s.relanceHours)
@@ -373,7 +378,7 @@ async function saveDraft() {
         <div v-if="aiDraft" class="aibar" role="group" :aria-label="t('oscar.name')">
           <span class="face" aria-hidden="true"><OscarMark /></span>
           <div class="aitext">
-            <p class="who">{{ t('oscar.name') }}<SuggestBadge :ai="draftByModel" /></p>
+            <p class="who">{{ t('oscar.name') }}<SuggestBadge :ai="draftByModel" short /></p>
             <p>{{ say('draftReady') }}</p>
             <p v-if="aiFailed" class="error-text" role="alert">{{ t('compose.ai.failed') }}</p>
             <p v-else-if="aiBusy" class="muted" role="status">{{ t('compose.ai.busy') }}</p>
@@ -385,6 +390,7 @@ async function saveDraft() {
 
         <SelectField v-if="templates.length" id="tpl-pick" :model-value="tplChoice" :label="t('compose.template')" :options="[{ value: '', label: t('compose.templateNone') }, ...templates.map((x) => ({ value: x.id, label: x.name }))]" @update:model-value="(v: string) => insertTemplate(v)" />
         <TextareaField id="body" v-model="body" :label="t('compose.body')" :rows="12" @input="edited = true" />
+        <RewriteAssist v-if="settings.s.aiMode !== 'off'" :model-value="body" :marks="writtenMarks" :identity-id="identity?.id" :mail-id="original?.id" @update:model-value="rewritten" />
         <CheckboxField v-if="original" v-model="quoteOn" :label="t('compose.quote')" />
         <AttachmentDropzone v-model="files" :limit-mb="limitMb" />
       </section>

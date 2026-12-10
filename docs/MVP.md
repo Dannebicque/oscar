@@ -27,7 +27,7 @@ contre l'API, Dovecot et le SMTP de test réels (`scripts/dev-up.sh`).
 | F-63 | Mode Relances, plafond quotidien | ✅ | Envoi une à une ; envoi groupé permis seulement si chaque relance a été relue et cochée, après une confirmation qui nomme les destinataires (règle adaptée). |
 | F-65 | Réponse reçue → « à traiter » + alerte, jamais de clôture auto | ✅ | |
 | F-71, F-72 | Prochain RDV, accueil (3 états) | ✅ | |
-| F-73 | Composition avec suivi à l'envoi | 🟡 | Suivi créé par le serveur seulement si le message part ✅. Annuaire LDAP écrit (lecture seule), **jamais essayé contre un annuaire réel** ; sans configuration, l'autocomplétion garde une liste de démonstration. |
+| F-73 | Composition avec suivi à l'envoi | 🟡 | Suivi créé par le serveur seulement si le message part ✅. Reformulation du message rédigé (corriger, clarifier, raccourcir, ton) : proposition acceptée d'un clic et annulable, avec un modèle de langage seulement ✅ (testée avec un modèle simulé, **pas encore contre un vrai modèle**). Annuaire LDAP écrit (lecture seule), **jamais essayé contre un annuaire réel** ; sans configuration, l'autocomplétion garde une liste de démonstration. |
 | F-75 | Notifications | 🟡 | Dans l'application ✅ (regroupées, dédoublonnées). Notifications du bureau (Tauri) et e-mail : ❌. |
 | F-76 à F-79 | Mise en avant, barre d'état, journal, messages clairs | ✅ | Alerte seulement après 3 échecs, une fois par jour. |
 
@@ -66,8 +66,8 @@ Réponse assistée aux disponibilités (F-74) côté suggestion et brouillon, av
 | N-09 | ❌ | Pas de mode hors ligne ni de file d'envoi (F-80). |
 | N-10 | ✅ | fr/en, clés vérifiées par test. |
 | N-11 | 🟡 | Environnement de développement en une commande (`scripts/dev-up.sh`) ✅. Image de production et Compose écrits (`docs/INSTALL.md`), **jamais construits**. |
-| U-01, U-03, U-08 | ✅ | Barre du bas, rail latéral, couleur jamais seule. |
-| U-09, F-17 | ✅ | Trois styles (Moderne, Rétro, Néon), cinq palettes et accent libre corrigé pour le contraste, quatre modes, trois densités. Chaque combinaison vérifiée WCAG AA par test. |
+| U-01, U-03, U-08 | ✅ | Menu flottant en bas par défaut, ou rail latéral / barre du bas (Réglages > Apparence), Suivis mis en avant au centre, couleur jamais seule. |
+| U-09, F-17 | ✅ | Quatre styles (Nuit et laiton par défaut, Moderne, Rétro, Néon), six palettes et accent libre corrigé pour le contraste, quatre modes, trois densités. Chaque combinaison vérifiée WCAG AA par test. |
 | U-11 | ✅ | Raccourcis Gmail (c, /, j, k, r, e, #, s, g+i/s/t/a/h, ?), désactivables. |
 | U-02 | ❌ | Balayage entre vues (S). |
 

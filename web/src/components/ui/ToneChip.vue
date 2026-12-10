@@ -6,5 +6,5 @@ defineProps<{ tone: 'info' | 'warn' | 'danger' | 'success' | 'neutral' | 'ai' | 
 </script>
 
 <template>
-  <span class="chip" :data-tone="tone"><BaseIcon :name="icon" :size="14" />{{ label }}</span>
+  <span class="chip" :data-tone="tone"><slot name="icon"><BaseIcon :name="icon" :size="14" /></slot>{{ label }}</span>
 </template>
