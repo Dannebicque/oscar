@@ -1,0 +1,9 @@
+# Production sur ton poste, à côté du dev : s'ajoute à compose.prod.yaml. Voir docs/INSTALL.md, « Sur ton poste, à côté du dev ».
+#   docker compose -f compose.prod.yaml -f compose.local.yaml --env-file .env.prod up -d --build      (ou : make prod-up)
+# Oscar répond seulement sur http://localhost:8080 (boucle locale) : invisible depuis le réseau, sans HTTPS ni ports 80 et 443.
+services:
+  app:
+    environment:
+      SERVER_NAME: ":80"
+    ports: !override
+      - "127.0.0.1:${OSCAR_LOCAL_PORT:-8080}:80"

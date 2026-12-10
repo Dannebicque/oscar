@@ -1,6 +1,6 @@
 # Raccourcis de développement. « make » liste les commandes.
 .DEFAULT_GOAL := help
-.PHONY: help dev stop restart status logs migrate sync seed-history test test-api test-web test-all build site site-preview
+.PHONY: help dev stop restart status logs migrate sync seed-history test test-api test-web test-all build site site-preview prod-up prod-stop prod-logs prod-status prod-backup prod-update
 
 help: ## Cette aide
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  make %-14s %s\n", $$1, $$2}'
@@ -50,3 +50,35 @@ site: ## Construire le site de présentation avec la démo
 
 site-preview: site ## Construire puis servir le site sur http://localhost:4173
 	cd site && npm run preview
+
+# --- Production sur ton poste, dans le dossier de prod (pas celui du dev) : voir docs/INSTALL.md, « Sur ton poste, à côté du dev ».
+PROD = docker compose -f compose.prod.yaml -f compose.local.yaml --env-file .env.prod
+NEED_ENV = test -f .env.prod || { echo "Pas de .env.prod ici : lance cette commande dans le dossier de prod (voir docs/INSTALL.md)."; exit 1; }
+
+prod-up: ## Prod locale : construire et démarrer (http://localhost:8080)
+	@$(NEED_ENV)
+	$(PROD) up -d --build
+
+prod-stop: ## Prod locale : arrêter (les données restent)
+	@$(NEED_ENV)
+	$(PROD) stop
+
+prod-logs: ## Prod locale : suivre les journaux (Ctrl+C pour sortir)
+	@$(NEED_ENV)
+	$(PROD) logs -f --tail=50
+
+prod-status: ## Prod locale : ce qui tourne
+	@$(NEED_ENV)
+	$(PROD) ps
+
+prod-backup: ## Prod locale : sauvegarder la base dans ./backups
+	@$(NEED_ENV)
+	scripts/backup.sh
+
+prod-update: ## Prod locale : sauvegarder, prendre la dernière version de main, reconstruire, relancer
+	@$(NEED_ENV)
+	@test "$$(git branch --show-current)" = main || { echo "Ce dossier n'est pas sur main : rien n'est mis à jour."; exit 1; }
+	scripts/backup.sh
+	git pull --ff-only
+	$(PROD) up -d --build
+	$(PROD) logs --tail=30 app

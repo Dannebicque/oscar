@@ -130,6 +130,37 @@ docker compose -f compose.prod.yaml logs --tail=50 app            # migrations a
 
 Puis ouvre **Administration > Santé** : tout doit être « OK ». **Retour arrière** : `git checkout <version précédente>`, reconstruis, puis, si une migration a changé la base, `scripts/restore.sh` avec la sauvegarde faite juste avant.
 
+## Sur ton poste, à côté du dev
+
+Pour se servir d'Oscar au quotidien sur sa machine pendant qu'il évolue encore, la production tourne dans **un dossier à part**, sur `main`. Elle ne change que quand tu la mets à jour. Le dev (`make dev`, projet Docker `oscar-dev`, base jetable) et la prod locale (projet `oscar`, base sur disque) ne se croisent pas.
+
+```bash
+git worktree add ../oscar-prod main          # depuis le dossier du dev : même historique, fichiers séparés
+cd ../oscar-prod
+cp docker/prod/env.example .env.prod && chmod 600 .env.prod
+```
+
+Dans `.env.prod` : les trois secrets (voir plus haut), `SERVER_NAME=:80`, `FRONT_URL=http://localhost:8080`, `DEFAULT_URI=http://localhost:8080`, `CORS_ALLOW_ORIGIN='^http://localhost:8080$'`, et `MAILER_DSN=null://null` si Oscar n'a pas de serveur pour ses propres courriels. Puis `make prod-up` et ouvre <http://localhost:8080>. L'assistant d'installation demande le code affiché par `make prod-logs`.
+
+`compose.local.yaml` ne publie Oscar que sur `127.0.0.1:8080` (`OSCAR_LOCAL_PORT` dans `.env.prod` pour en changer) : rien n'est visible depuis le réseau, ni 80 ni 443.
+
+| Commande (dans `oscar-prod`) | Effet |
+|---|---|
+| `make prod-up` | Construire et démarrer. |
+| `make prod-update` | Sauvegarder, prendre la dernière version de `main` (`git pull`), reconstruire, relancer. |
+| `make prod-backup` | Sauvegarder la base dans `./backups`. |
+| `make prod-stop`, `make prod-status`, `make prod-logs` | Arrêter, voir ce qui tourne, lire les journaux. |
+
+Le cycle : on développe dans le dossier du dev, on fusionne dans `main` (sur GitHub), puis `make prod-update` dans `oscar-prod`. Git ne laisse pas une même branche ouverte dans deux dossiers : `main` n'est plus ouvert que dans `oscar-prod`.
+
+À savoir :
+
+- **Une boîte réelle ne se branche que sur la prod.** Le dev garde les comptes de test (Dovecot). Deux instances sur la même boîte synchroniseraient et enverraient chacune les mails programmés.
+- **Les sondages ne marchent qu'avec toi.** Les liens de réponse sans compte (F-90) mènent à `localhost`, que personne d'autre ne peut ouvrir. Pour des participants extérieurs, il faut un serveur public.
+- **Le mode production refuse les adresses locales** pour les serveurs de messagerie et d'IA (protection contre l'accès au réseau interne). Ta messagerie habituelle passe ; un modèle d'IA qui tourne sur ta machine, non.
+- **La prod ne tourne que quand le Mac est allumé** et Docker Desktop lancé. Les conteneurs redémarrent seuls ; au retour, la synchronisation rattrape le retard.
+- **Les sauvegardes restent dans `oscar-prod/backups`.** Copie-les ailleurs (Time Machine, disque externe), et garde `APP_VAULT_KEY` dans ton gestionnaire de mots de passe.
+
 ## Vérifier l'installation
 
 - `docker compose -f compose.prod.yaml ps` : `db`, `app` et `worker` en cours d'exécution.
